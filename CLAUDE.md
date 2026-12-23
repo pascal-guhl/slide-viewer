@@ -28,6 +28,19 @@ signs all S3 requests. Code, comments and docs are in English.
 - packages/pyramid, the store model, tile.wgsl and s3-client.ts are the core. Name every
   change to them in your summary, with the reason and the test that covers it.
 
+## TypeScript
+- strict, no any, `type` instead of `interface`, readonly data.
+- A fixed set of values is an `as const` object with a derived type. `enum` does not compile here.
+
+  ```ts
+  export const LOAD_STATUS = { LOADING: 'loading', READY: 'ready', FAILED: 'failed' } as const;
+  export type LoadStatus = (typeof LOAD_STATUS)[keyof typeof LOAD_STATUS];
+  ```
+
+- No hard-coded strings in logic: a string that code compares or needs twice is a named constant
+  in the folder that owns it. So are limits, delays and other tuning numbers.
+- Fixed UI text stays in the template. There is one language and no translation layer.
+
 ## Secrets
 - S3 keys live in .env locally and in secret files on the server. Never print, log or
   commit them. Only `npm run dev` and `npm run test:contract` need them.
