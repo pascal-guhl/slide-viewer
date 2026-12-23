@@ -23,6 +23,7 @@
     "check:architecture": "npm run validate -w architecture",
     "format": "prettier --write .",
     "build": "rm -rf dist && npm run build --workspaces --if-present",
+    "e2e": "playwright test",
     "arch": "npm start -w architecture"
   },
   "devDependencies": {
