@@ -21,7 +21,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "styles": ["src/styles/global.scss"],
+            "styles": ["src/styles/main.scss"],
             "outputPath": { "base": "../../dist/web", "browser": "" }
           },
           "configurations": {
