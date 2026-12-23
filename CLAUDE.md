@@ -9,6 +9,12 @@ signs all S3 requests. Code, comments and docs are in English.
 | apps/api | apps/api/CLAUDE.md |
 | e2e | e2e/CLAUDE.md |
 
+## Architecture
+- apps/web and apps/api share code only through packages/pyramid: pure functions, no I/O, no
+  framework.
+- architecture/slide-viewer.c4 shows how the parts connect. If a change departs from it, say so in
+  your summary.
+
 ## Commands
 - `npm run dev`: web app and API together. Ports come from WEB_PORT (4200) and API_PORT (3000).
 - `npm run check`: format, lint, types, unit tests and the LikeC4 model. The pre-commit hook
@@ -24,6 +30,8 @@ signs all S3 requests. Code, comments and docs are in English.
 - A result has a test count. "Green" without a number is not a result.
 - A failing test gets its cause fixed and stays enabled.
 - Test behaviour at the lowest layer that can catch the bug. No snapshots.
+- Unit tests are `*.test.ts` beside the code and import from vitest. `*.spec.ts` belongs to
+  Playwright, so replace the one that `ng generate` creates.
 - TypeScript stays at 6.0.x. Angular 22.3 does not accept 7.
 - packages/pyramid, the store model, tile.wgsl and s3-client.ts are the core. Name every
   change to them in your summary, with the reason and the test that covers it.

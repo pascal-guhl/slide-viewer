@@ -1,7 +1,16 @@
 # Web app rules
 
-Folders in src/app: state (NgRx), slide-list, viewer (page and input), loader, renderer
-(WebGPU, tile.wgsl), shared/ui.
+## Architecture
+Data flows one way: a page dispatches an action, the store changes, loader and renderer follow
+selectors and report back with actions. packages/pyramid is open to every folder.
+
+| Folder in src/app | Owns | May import |
+|---|---|---|
+| state | actions, reducers, selectors, the effect that loads the catalog | no other folder |
+| loader | tile requests: order, limit, retry, abort | state, TileTextures from renderer |
+| renderer | WebGPU device, textures, tile.wgsl | state |
+| slide-list, viewer | one page each: layout, input, canvas | every folder but the other page |
+| shared/ui | buttons, messages, placeholder, driven by inputs and outputs | no other folder |
 
 ## State
 - NgRx Store is the only source for catalog, selection, camera, viewport, tile status, errors.
