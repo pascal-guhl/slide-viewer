@@ -1,0 +1,95 @@
+specification {
+  element person    { style { shape person } }
+  element system
+  element app
+  element component
+  element storage   { style { shape storage } }
+  deploymentNode server
+  deploymentNode container
+}
+
+model {
+  reviewer = person 'Reviewer'
+  viewer = system 'Slide viewer' {
+    web = app 'Angular app' {
+      technology 'Angular, NgRx Store, WebGPU'
+      style { shape browser }
+      ui = component 'Viewer page' {
+        description 'Turns pointer, wheel and keyboard input into actions'
+      }
+      store = component 'NgRx Store' {
+        description 'Catalog, selection, camera, tile status and errors'
+      }
+      loader = component 'Tile loader' {
+        description 'Decides what to fetch, in which order, and what to cancel'
+      }
+      renderer = component 'WebGPU renderer' {
+        description 'Owns the tile textures and draws them'
+      }
+    }
+    api = app 'Tile API' {
+      technology 'Node.js, Fastify'
+      routes = component 'Tile routes' {
+        description 'Checks slide, revision and coordinates'
+      }
+      index = component 'Page indexes' {
+        description 'Finds the byte range of a tile and keeps indexes in memory'
+      }
+      signer = component 'S3 client' {
+        description 'Signs every request. The only place that knows the key'
+      }
+    }
+  }
+  bucket = storage 'Object storage' { technology 'S3 API, Hetzner Nuremberg' }
+
+  reviewer -> viewer.web.ui 'opens in the browser'
+  viewer.web.ui -> viewer.web.store 'dispatches actions'
+  viewer.web.store -> viewer.web.loader 'visible tiles'
+  viewer.web.store -> viewer.web.renderer 'camera and draw list'
+  viewer.web.loader -> viewer.web.store 'tile status and errors'
+  viewer.web.loader -> viewer.web.renderer 'decoded image'
+  viewer.web.renderer -> viewer.web.store 'evicted tile keys'
+  viewer.web.loader -> viewer.api.routes 'GET tile' { technology 'HTTPS, same origin' }
+  viewer.api.routes -> viewer.api.index 'tile coordinates'
+  viewer.api.index -> viewer.api.signer 'byte range'
+  viewer.api.signer -> bucket 'signed range request' { technology 'HTTPS, SigV4' }
+}
+
+deployment {
+  server vm 'Server in Nuremberg' {
+    container app 'App container' {
+      instanceOf viewer.web
+      instanceOf viewer.api
+    }
+  }
+}
+
+views {
+  view index { title 'Overview'  include *, viewer.* }
+  view web of viewer.web { title 'Inside the browser'  include * }
+  view api of viewer.api { title 'Inside the API'  include * }
+
+  dynamic view pan {
+    title 'One pan, from pointer to pixels'
+    variant sequence
+    reviewer -> viewer.web.ui 'drags the slide'
+    viewer.web.ui -> viewer.web.store 'panned, at most once per frame' {
+      notes 'The camera lives in the store. The renderer never moves on its own.'
+    }
+    viewer.web.store -> viewer.web.renderer 'new camera, redraw at once' {
+      notes 'Missing tiles are covered by a coarser level.'
+    }
+    viewer.web.store -> viewer.web.loader 'tiles that became visible'
+    viewer.web.loader -> viewer.api.routes 'GET tile'
+    viewer.api.routes -> viewer.api.index 'slide, z, x, y'
+    viewer.api.index -> viewer.api.signer 'start and length'
+    viewer.api.signer -> bucket 'signed range request' {
+      notes 'The only place where S3 requests are signed.'
+    }
+    viewer.web.loader <- viewer.api.routes 'AVIF bytes'
+    viewer.web.loader -> viewer.web.renderer 'decoded image'
+    viewer.web.loader -> viewer.web.store 'tile ready, key only'
+    viewer.web.store -> viewer.web.renderer 'new draw list, sharp tile appears'
+  }
+  deployment view production { title 'Deployment'  include *, vm.** }
+}

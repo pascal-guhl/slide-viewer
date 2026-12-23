@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs before every commit, for people and agents alike.
+node tools/check-secrets.mjs || exit 1
+[ -f package.json ] || exit 0
+npm run --silent check

@@ -1,0 +1,46 @@
+# Slide viewer
+
+Angular 22 viewer for tiled microscope slides, drawn with WebGPU. A small Fastify API
+signs all S3 requests. Code, comments and docs are in English.
+
+| Before you change ... | Read |
+|---|---|
+| apps/web | apps/web/CLAUDE.md |
+| apps/api | apps/api/CLAUDE.md |
+| e2e | e2e/CLAUDE.md |
+
+## Commands
+- `npm run dev`: web app and API together. Ports come from WEB_PORT (4200) and API_PORT (3000).
+- `npm run check`: format, lint, types, unit tests and the LikeC4 model. The pre-commit hook
+  runs it too.
+- `npm run build`: everything into dist/. `npm run e2e`: Playwright, port from E2E_PORT (4321).
+
+## Working rules
+- Ask until the requirements are clear. Say so if there is a better solution.
+- One topic per branch. Commits: `type(scope): short description` with feat, fix, refactor,
+  test, style, docs or chore. Commit in small steps.
+- Never push and never open or merge a pull request. The maintainer does that.
+- Stage by path. No rebase, no reset --hard, no --no-verify.
+- A result has a test count. "Green" without a number is not a result.
+- A failing test gets its cause fixed and stays enabled.
+- Test behaviour at the lowest layer that can catch the bug. No snapshots.
+- TypeScript stays at 6.0.x. Angular 22.3 does not accept 7.
+- packages/pyramid, the store model, tile.wgsl and s3-client.ts are the core. Name every
+  change to them in your summary, with the reason and the test that covers it.
+
+## Secrets
+- S3 keys live in .env locally and in secret files on the server. Never print, log or
+  commit them. Only `npm run dev` and `npm run test:contract` need them.
+- This repository is public: no credentials, no slide data, no third-party documents.
+
+## Data format
+- M = ceil(log2(max(width, height))), scale = 2^(M - z). Level size = ceil(size / scale),
+  columns = ceil(level width / T), rows likewise. T, P, F and f come from slide.json
+  (tileSize, pageTiles, number of focusLevelsUm, position of 0 in it), never from the code.
+- Slots run column by column: ((x % P) * r + (y % P)) * F + f. r is the row count of the page.
+- A tile ends at the next present offset, not at the next slot. The extra word at the end of
+  the index is the length of the last present tile. 0xffffffff means absent.
+- `regions` marks where all focus planes exist. The nominal plane is complete.
+  Never filter visible tiles by regions.
+- Tiles at the right and bottom edge are smaller than T pixels. Level sizes are rounded up,
+  so cut tile rectangles at the edge of the slide.
