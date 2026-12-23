@@ -1,0 +1,15 @@
+{
+  "name": "@slide-viewer/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@fastify/static": "^11.0.0",
+    "@slide-viewer/pyramid": "*",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
