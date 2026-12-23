@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "ng serve --port ${WEB_PORT:-4200} --proxy-config proxy.conf.mjs",
+    "build": "ng build",
+    "test": "ng test",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit"
+  },
   "dependencies": {
     "@angular/common": "^22.3.4",
     "@angular/compiler": "^22.3.4",
