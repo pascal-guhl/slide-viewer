@@ -32,6 +32,34 @@ export default defineConfig(
     files: ['apps/web/**/*.ts'],
     extends: [angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ClassDeclaration:has(> Decorator[expression.callee.name="Component"]) CallExpression[callee.property.name="subscribe"]',
+          message: 'Components read with selectSignal or toSignal.',
+        },
+      ],
+    },
+  },
+  {
+    // Components in a ui folder are dumb. They may know the types of the state, not the store.
+    files: ['apps/web/src/app/**/ui/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@ngrx/*', '**/state/**', '**/loader/**', '**/renderer/**'],
+              allowTypeImports: true,
+              message: 'Take the value as an input and report with an output.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['apps/web/**/*.html'],
