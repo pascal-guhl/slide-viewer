@@ -38,6 +38,7 @@ signs all S3 requests. Code, comments and docs are in English.
 
 ## TypeScript
 - strict, no any, `type` instead of `interface`, readonly data.
+- Names are spelled out: `rows`, not `r`. Only the tile coordinates z, x, y, px and py stay short.
 - A fixed set of values is an `as const` object with a derived type. `enum` does not compile here.
 
   ```ts
