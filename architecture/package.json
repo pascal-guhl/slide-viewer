@@ -1,0 +1,13 @@
+{
+  "name": "@slide-viewer/architecture",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "start": "likec4 start",
+    "validate": "likec4 validate",
+    "build": "likec4 build --no-use-dot --base /architecture/ --output ../dist/architecture"
+  },
+  "devDependencies": {
+    "likec4": "^1.62.0"
+  }
+}
