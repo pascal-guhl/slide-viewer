@@ -6,6 +6,8 @@ specification {
   element storage   { style { shape storage } }
   deploymentNode server
   deploymentNode container
+  deploymentNode browser
+  deploymentNode cloud
 }
 
 model {
@@ -56,12 +58,24 @@ model {
 }
 
 deployment {
+  browser client 'Browser of the reviewer' {
+    instanceOf viewer.web
+  }
   server vm 'Server in Nuremberg' {
+    container caddy 'Caddy' {
+      technology 'Caddy 2'
+      description 'Ends HTTPS and renews the certificate'
+    }
     container app 'App container' {
-      instanceOf viewer.web
+      description 'Also serves the built web app and this site'
       instanceOf viewer.api
     }
+    caddy -> app 'HTTP'
   }
+  cloud hetzner 'Hetzner, Nuremberg' {
+    instanceOf bucket
+  }
+  client.web -> vm.caddy 'pages and tiles' { technology 'HTTPS' }
 }
 
 views {
@@ -91,5 +105,10 @@ views {
     viewer.web.loader -> viewer.web.store 'tile ready, key only'
     viewer.web.store -> viewer.web.renderer 'new draw list, sharp tile appears'
   }
-  deployment view production { title 'Deployment'  include *, vm.** }
+  deployment view production {
+    title 'Deployment'
+    include *, client.**, vm.**, hetzner.**
+    // The real way goes through Caddy.
+    exclude client.web -> vm.app.api
+  }
 }
