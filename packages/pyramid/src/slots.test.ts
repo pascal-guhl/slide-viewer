@@ -34,6 +34,20 @@ it.each([
   },
 );
 
+it('takes tile size, page size and focus levels from the slide', () => {
+  // 10 x 7 tiles at full resolution.
+  const slide = {
+    width: 1000,
+    height: 700,
+    tileSize: 100,
+    pageTiles: 4,
+    focusLevelsUm: [-1, 0, 1],
+  };
+  expect(tileSize(slide, 10, 0, 0)).toEqual({ width: 100, height: 100 });
+  expect(pageOf(slide, 10, 9, 6)).toEqual({ px: 2, py: 1, columns: 2, rows: 3 });
+  expect(slotOf(slide, 10, 9, 6, 1)).toBe(16);
+});
+
 describe('pageOf', () => {
   it.each([
     { z: 18, x: 40, y: 0, page: { px: 1, py: 0, columns: 36, rows: 36 } },

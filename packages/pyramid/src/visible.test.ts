@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { visibleTiles, type Camera, type Viewport } from './index.ts';
 import { RATPAW } from './test-slides.ts';
 
+const CAMERA = { centerX: 450, centerY: 384, zoom: 1 };
 const WINDOW = { width: 300, height: 200, devicePixelRatio: 1 };
 
 /** Sorted, because the order of the tiles means nothing. */
@@ -11,35 +12,32 @@ const keysInView = (camera: Camera, viewport: Viewport): readonly string[] =>
     .sort();
 
 it('finds the tiles in view', () => {
-  // The view covers 362 to 662 across and 156 to 356 down.
-  expect(keysInView({ centerX: 512, centerY: 256, zoom: 1 }, WINDOW)).toEqual([
-    '18/1/0',
-    '18/1/1',
-    '18/2/0',
-    '18/2/1',
-  ]);
+  // The view covers 300 to 600 across and 284 to 484 down.
+  expect(keysInView(CAMERA, WINDOW)).toEqual(['18/1/1', '18/2/1']);
 });
 
 it('counts device pixels, so a sharper screen shows more of the slide', () => {
-  // 212 to 812 across and 56 to 456 down.
-  const sharpWindow = { ...WINDOW, devicePixelRatio: 2 };
-  expect(keysInView({ centerX: 512, centerY: 256, zoom: 1 }, sharpWindow)).toEqual([
+  // 150 to 750 across and 184 to 584 down.
+  expect(keysInView(CAMERA, { ...WINDOW, devicePixelRatio: 2 })).toEqual([
     '18/0/0',
     '18/0/1',
+    '18/0/2',
     '18/1/0',
     '18/1/1',
+    '18/1/2',
     '18/2/0',
     '18/2/1',
-    '18/3/0',
-    '18/3/1',
+    '18/2/2',
   ]);
 });
 
 it('takes a coarser level when zoomed out', () => {
   // The same part of the slide, but a tile of level 17 covers 512 pixels.
-  expect(keysInView({ centerX: 512, centerY: 256, zoom: 0.5 }, WINDOW)).toEqual([
+  expect(keysInView({ ...CAMERA, zoom: 0.5 }, WINDOW)).toEqual([
     '17/0/0',
+    '17/0/1',
     '17/1/0',
+    '17/1/1',
   ]);
 });
 
@@ -68,6 +66,5 @@ it('finds every tile of the level when the whole slide is in view', () => {
 });
 
 it('finds nothing before the window has a size', () => {
-  const noWindow = { width: 0, height: 0, devicePixelRatio: 1 };
-  expect(keysInView({ centerX: 500, centerY: 300, zoom: 1 }, noWindow)).toEqual([]);
+  expect(keysInView(CAMERA, { ...WINDOW, width: 0, height: 0 })).toEqual([]);
 });
