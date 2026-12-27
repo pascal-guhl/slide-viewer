@@ -47,7 +47,8 @@ signs all S3 requests. Code, comments and docs are in English.
   ```
 
 - No hard-coded strings in logic: a string that code compares or needs twice is a named constant
-  in the folder that owns it. So are limits, delays and other tuning numbers.
+  in the folder that owns it. So are limits, delays and other tuning numbers. ESLint checks
+  numbers and compared strings, except in tests.
 - Fixed UI text stays in the template. There is one language and no translation layer.
 
 ## Secrets
