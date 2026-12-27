@@ -1,0 +1,4 @@
+# Written by hand, tables and line breaks included.
+*.md
+# Agent settings and the guard hook.
+.claude/
