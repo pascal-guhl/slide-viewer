@@ -7,7 +7,8 @@ type AppOptions = {
 };
 
 export const buildApp = ({ siteRoot }: AppOptions = {}): FastifyInstance => {
-  const app = Fastify();
+  // The default answers 503 while closing. That would cost requests whenever a new version starts.
+  const app = Fastify({ return503OnClosing: false });
   app.get('/healthz', () => ({ status: 'ok' }));
   if (siteRoot !== undefined) serveSite(app, siteRoot);
   return app;
