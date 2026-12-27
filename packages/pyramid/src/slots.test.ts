@@ -14,8 +14,8 @@ const indexFile = (...words: readonly number[]): Uint8Array => {
 };
 
 it.each([
-  // The example from the slide format. It is the last tile of its page, where rows and columns mixed
-  // up give the same slot. The other tiles find that mistake.
+  // The example from the slide format. It is the last tile of its page, so it keeps its slot even
+  // when rows and columns are mixed up. Four of the others find that mistake.
   { slide: RATPAW, z: 10, x: 3, y: 1, slot: 187, width: 161, height: 252 },
   { slide: RATPAW, z: 10, x: 1, y: 0, slot: 62, width: 256, height: 256 },
   { slide: RATPAW, z: 10, x: 2, y: 0, slot: 112, width: 256, height: 256 },
