@@ -5,8 +5,6 @@
 - [ ] agent, closely supervised or rewritten
 - [ ] agent, little review
 
-Model and effort:
-
 ## How I checked it
 (test output with count, screenshot or trace)
 
