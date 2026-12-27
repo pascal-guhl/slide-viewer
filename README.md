@@ -1,7 +1,7 @@
 # Slide viewer
 
-**Live:** https://viewer.decodestocks.com (tested in ...)
-**Architecture:** https://viewer.decodestocks.com/architecture/
+**Live:** https://playgroundp.de (tested in ...)
+**Architecture:** https://playgroundp.de/architecture/
 
 Explore two microscope slides in the browser, from overview to full resolution.
 Drawn with WebGPU, state in NgRx Store.
@@ -26,6 +26,7 @@ Then open http://localhost:4200. The API reads `.env` if there is one. For the S
 | `npm run build` | Web app, API and architecture site, everything into `dist/` |
 | `npm run e2e` | Browser tests. Run `npx playwright install chromium` once before |
 | `npm run arch` | Live preview of the architecture site on port 5173 |
+| `npm run deploy` | Puts the newest commit of `main` online, needs access to the server |
 
 `WEB_PORT`, `API_PORT` and `E2E_PORT` (4321) change the ports, for example
 `WEB_PORT=4300 API_PORT=3100 npm run dev`.
