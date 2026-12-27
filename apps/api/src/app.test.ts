@@ -1,7 +1,6 @@
 import { once } from 'node:events';
-import { connect, type AddressInfo } from 'node:net';
-import { setTimeout as sleep } from 'node:timers/promises';
-import { expect, it } from 'vitest';
+import { connect, type AddressInfo, type Socket } from 'node:net';
+import { expect, it, vi } from 'vitest';
 import { buildApp } from './app.ts';
 
 it('GET /healthz answers 200 with status ok', async () => {
@@ -16,7 +15,9 @@ it('still answers a request that arrives while it shuts down', async () => {
   const socket = connect((app.server.address() as AddressInfo).port, '127.0.0.1');
   // The empty line at the end is missing, so the request is under way when close() comes.
   socket.write('GET /healthz HTTP/1.1\r\nHost: localhost\r\n');
-  await sleep(50);
+  const [received] = (await once(app.server, 'connection')) as [Socket];
+  await vi.waitUntil(() => received.bytesRead > 0);
+
   const closed = app.close();
   socket.write('\r\n');
   const [answer] = (await once(socket, 'data')) as [Buffer];
