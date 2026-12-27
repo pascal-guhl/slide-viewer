@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { byteRange, pageOf, slotOf, tileSize } from './index.ts';
-import { RATPAW } from './test-slides.ts';
+import { MALARIA, RATPAW } from './test-slides.ts';
 
 const ABSENT = 0xffffffff;
 
@@ -14,8 +14,17 @@ const indexFile = (...words: readonly number[]): Uint8Array => {
 };
 
 it.each([
-  // The example from the slide format.
+  // The example from the slide format. It is the last tile of its page, where rows and columns mixed
+  // up give the same slot. The other tiles find that mistake.
   { slide: RATPAW, z: 10, x: 3, y: 1, slot: 187, width: 161, height: 252 },
+  { slide: RATPAW, z: 10, x: 1, y: 0, slot: 62, width: 256, height: 256 },
+  { slide: RATPAW, z: 10, x: 2, y: 0, slot: 112, width: 256, height: 256 },
+  { slide: RATPAW, z: 18, x: 0, y: 0, slot: 12, width: 256, height: 256 },
+  { slide: RATPAW, z: 16, x: 232, y: 126, slot: 8062, width: 64, height: 256 },
+  { slide: RATPAW, z: 18, x: 928, y: 507, slot: 2887, width: 256, height: 256 },
+  { slide: MALARIA, z: 17, x: 0, y: 0, slot: 12, width: 256, height: 256 },
+  { slide: MALARIA, z: 14, x: 33, y: 13, slot: 23437, width: 224, height: 256 },
+  { slide: MALARIA, z: 14, x: 0, y: 27, slot: 687, width: 256, height: 64 },
 ])(
   '$slide.name level $z tile ($x, $y) has slot $slot and $width x $height pixels',
   ({ slide, z, x, y, slot, width, height }) => {
