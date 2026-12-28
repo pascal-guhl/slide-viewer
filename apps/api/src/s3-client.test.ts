@@ -131,6 +131,13 @@ describe('settings', () => {
     expect(() => createS3({ ...environment, [name]: '' })).toThrow(`${name} is missing`);
   });
 
+  it('asks for no checksums, because the storage is not from AWS', async () => {
+    const { s3, server } = await startStorage();
+    void s3.read('A/file');
+    const [request] = (await once(server, 'request')) as [IncomingMessage];
+    expect(request.headers).not.toHaveProperty('x-amz-checksum-mode');
+  });
+
   it('takes the key from the secret file first', async () => {
     const { environment, server } = await startStorage();
     const folder = mkdtempSync(join(tmpdir(), 'secret-'));
