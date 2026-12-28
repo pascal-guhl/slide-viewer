@@ -31,9 +31,11 @@ const pixelSize = (avif: Buffer) => {
 it.each([
   ['RatPaw', 237824, 130048, 8.4848, { magnification: 60, immersion: 'Air' }],
   ['Malaria', 69376, 55808, 14.1414, { magnification: 100, immersion: 'Oil' }],
-])('lists %s with %i x %i pixels, %d per micron, and %o', (id, width, height, scale, objective) => {
+])('lists %s once: %i x %i pixels, %d per micron, %o', (id, width, height, scale, objective) => {
   expect(list.statusCode, list.body).toBe(200);
   expect(list.rawPayload.length).toBeLessThan(100_000);
+  // With two revisions the viewer would show two slides with the same name.
+  expect(slides.filter((slide) => slide.id === id)).toHaveLength(1);
   const slide = slideOf(id);
   expect(slide).toMatchObject({ name: id, width, height, objective });
   expect(slide?.pixelsPerMicron).toBeCloseTo(scale, 3);
