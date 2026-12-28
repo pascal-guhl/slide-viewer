@@ -47,7 +47,8 @@ const secret = (environment: Environment, name: string): string => {
 export const createS3 = (environment: Environment): S3 => {
   const setting = (name: string) => required(name, environment[name]);
   const bucket = setting('S3_BUCKET');
-  const prefix = setting('S3_PREFIX');
+  // Without the slash at the end the list of slides would be empty.
+  const prefix = setting('S3_PREFIX').replace(/\/?$/, '/');
   const agent = { maxSockets: MAX_CONNECTIONS };
   const client = new S3Client({
     endpoint: setting('S3_ENDPOINT'),

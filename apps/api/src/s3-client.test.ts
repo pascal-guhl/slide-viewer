@@ -131,6 +131,13 @@ describe('settings', () => {
     expect(() => createS3({ ...environment, [name]: '' })).toThrow(`${name} is missing`);
   });
 
+  it('accepts S3_PREFIX without the slash at the end', async () => {
+    const { environment } = await startStorage({ 'A/file': 'abcdef' });
+    const s3 = createS3({ ...environment, S3_PREFIX: 'slides' });
+    expect(await s3.folders('')).toEqual(['A']);
+    expect(text(await s3.read('A/file'))).toBe('abcdef');
+  });
+
   it('asks for no checksums, because the storage is not from AWS', async () => {
     const { s3, server } = await startStorage();
     void s3.read('A/file');
