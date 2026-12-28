@@ -8,6 +8,7 @@ const IMAGE = 'ghcr.io/pascal-guhl/slide-viewer';
 const MAIN = 'origin/main';
 const SERVER = 'viewer'; // Host alias in ~/.ssh/config
 const FOLDER = '/opt/slide-viewer';
+const GOOD_FILE = 'last-good'; // On the server: the last commit that passed every step.
 
 const IMAGE_TIMEOUT_MS = 600_000;
 const SITE_TIMEOUT_MS = 120_000; // The first start also has to fetch a certificate.
@@ -53,12 +54,13 @@ const commit = await step('Find the commit', `git log --oneline ${MAIN}`, () => 
   git('merge-base', '--is-ancestor', sha, MAIN); // Fails if it is not on main.
   return sha;
 });
-// There is no .env before the first deploy.
-const before = await step('Reach the server', `ssh ${SERVER}`, () => server('cat .env || true'));
-const [previous] = before.match(/[0-9a-f]{40}/) ?? [];
+// touch, because the file is missing before the first deploy.
+const lastGood = await step('Reach the server', `ssh ${SERVER}`, () =>
+  server(`touch ${GOOD_FILE} && cat ${GOOD_FILE}`),
+);
 const help =
-  previous && previous !== commit
-    ? `${SERVER_LOGS}\nGo back: npm run deploy -- ${previous}`
+  lastGood && lastGood !== commit
+    ? `${SERVER_LOGS}\nGo back: npm run deploy -- ${lastGood}`
     : SERVER_LOGS;
 await step(`Wait for the image of ${commit}`, BUILD_LOGS, () =>
   retry(IMAGE_TIMEOUT_MS, () => server(`docker manifest inspect ${IMAGE}:${commit}`)),
@@ -85,4 +87,5 @@ await step('Check the public addresses', help, () =>
     }
   }),
 );
+await step('Remember the commit', help, () => server(`cat > ${GOOD_FILE}`, commit));
 console.log(`Online: ${PAGES.map((page) => SITE + page).join(' ')}`);
