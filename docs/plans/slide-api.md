@@ -1,7 +1,8 @@
 # Slide API
 
 Plan for the list of the slides and their tiles in `apps/api`. An agent proposed it after a trial
-outside this repository, and I approved it before the first commit.
+outside this repository, and I approved it before the first commit. The last section says what
+changed after the review. The plan is not updated after the merge.
 
 ## Goal
 
@@ -36,3 +37,26 @@ the page. The key stays in the API. The math comes from `packages/pyramid`.
 
 `npm run test:contract` checks the list and compares start, length and pixel size of nine tiles with
 the real storage. It needs the key, so it runs by hand and not in the pull request.
+
+## Changed after the review
+
+An agent review covered the code up to
+[2076689](https://github.com/pascal-guhl/slide-viewer/commit/2076689), a second one the fixes. I
+decided on each finding.
+
+| Finding | Decision |
+|---|---|
+| The objective was missing in the list, because `slide.json` keeps it in `sourceOptics`. `npm run test:contract` found this, not the review. | Fixed in [9c21edd](https://github.com/pascal-guhl/slide-viewer/commit/9c21edd). |
+| If a file in the storage was cut short or its index was wrong, the API sent half a tile or 204, and browsers would have kept that for a year. | Fixed in [3a55938](https://github.com/pascal-guhl/slide-viewer/commit/3a55938). The answer is 500. |
+| If a connection was still open, the old version ran on until Docker killed it. | Fixed in [f0e3c77](https://github.com/pascal-guhl/slide-viewer/commit/f0e3c77). Closing idle connections in the API was not enough, because Caddy also keeps connections that never carried a request. |
+| A slide with a missing field was in the list, but none of its tiles worked. Without the slash at the end of `S3_PREFIX` the list was empty. The log said nothing in both cases. | Fixed in [562412c](https://github.com/pascal-guhl/slide-viewer/commit/562412c) and [66decf9](https://github.com/pascal-guhl/slide-viewer/commit/66decf9). The slide is left out, and the log names the field. The API adds the slash. |
+| `npm run deploy` said "Online" even with a wrong key. | Fixed in [ec320a1](https://github.com/pascal-guhl/slide-viewer/commit/ec320a1). It asks for the list as well. |
+| The routes used the S3 client directly. An address in the test storage was written twice. | Fixed in [daa760e](https://github.com/pascal-guhl/slide-viewer/commit/daa760e) and [367e4fe](https://github.com/pascal-guhl/slide-viewer/commit/367e4fe). |
+| The API rules promised too much about retries and did not say where the 503 comes from. The plan did not say that the five seconds are per request. | Fixed in [796e8a1](https://github.com/pascal-guhl/slide-viewer/commit/796e8a1), [9bcda1b](https://github.com/pascal-guhl/slide-viewer/commit/9bcda1b) and [58eb73e](https://github.com/pascal-guhl/slide-viewer/commit/58eb73e), text only. |
+| A slide with two valid revisions is in the list twice. | The API stays as it is, because this does not happen in the real storage. `npm run test:contract` would report it ([9b64973](https://github.com/pascal-guhl/slide-viewer/commit/9b64973)). |
+| The memory of the API grows by up to 5 MB with every revision that someone looks at. | Not changed. Every deploy starts the API again, and new revisions are rare. |
+| If you go back to a version without the list, the deploy script reports a failure although that version runs. | Not changed. This only concerns versions from before this plan. |
+| One wrong entry in an index makes all tiles of its page answer 500. | Not changed. Nobody can tell which entry is the wrong one. None of the 637 index files in the storage has one. |
+| If a file ends before the tile starts, the answer is 503 instead of 500. | Not changed. Browsers do not store it, and the log shows the reason. |
+| No test notices if someone takes `keepalive off` out of the Caddyfile. | Not changed. The problem only shows up sometimes, so a test would not be reliable. |
+| A slide without an objective is left out, although its tiles could be shown. | Not changed. Both slides have one. |
