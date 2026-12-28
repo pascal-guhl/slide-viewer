@@ -5,19 +5,26 @@ import type { S3 } from './s3-client.ts';
 const VERSION = 2;
 const CODEC = 'avif';
 
-type Optics = {
+/** The fields of slide.json that the API needs. */
+type Manifest = SlideGeometry & {
+  readonly version: number;
+  readonly codec: string;
+  readonly pixelsPerMicron: number;
+  readonly sourceOptics: { readonly magnification: number; readonly immersionType: string };
+};
+
+export type Slide = SlideGeometry & {
+  readonly id: string;
+  readonly name: string;
+  readonly revision: string;
   readonly pixelsPerMicron: number;
   readonly objective: { readonly magnification: number; readonly immersion: string };
 };
-type Manifest = SlideGeometry & Optics & { readonly version: number; readonly codec: string };
-
-export type Slide = SlideGeometry &
-  Optics & { readonly id: string; readonly name: string; readonly revision: string };
 
 /** Takes only the fields that the web app gets. Throws if the viewer cannot show the slide. */
 const toSlide = (id: string, revision: string, manifest: Manifest): Slide => {
   const { version, codec, width, height, tileSize, pageTiles, focusLevelsUm } = manifest;
-  const { pixelsPerMicron, objective } = manifest;
+  const { pixelsPerMicron, sourceOptics } = manifest;
   if (version !== VERSION) throw new Error(`version is ${version}, not ${VERSION}`);
   if (codec !== CODEC) throw new Error(`codec is ${codec}, not ${CODEC}`);
   if (!focusLevelsUm.includes(0)) throw new Error('focusLevelsUm has no nominal level');
@@ -31,7 +38,10 @@ const toSlide = (id: string, revision: string, manifest: Manifest): Slide => {
     pageTiles,
     focusLevelsUm,
     pixelsPerMicron,
-    objective,
+    objective: {
+      magnification: sourceOptics.magnification,
+      immersion: sourceOptics.immersionType,
+    },
   };
 };
 

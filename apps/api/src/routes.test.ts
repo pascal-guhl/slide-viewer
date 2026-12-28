@@ -4,17 +4,24 @@ import { buildApp } from './app.ts';
 import { startStorage } from './fake-storage.ts';
 
 const ABSENT = 0xffffffff;
-const SLIDE = {
+const FIELDS = {
   width: 512,
   height: 256,
   tileSize: 256,
   pageTiles: 2,
   focusLevelsUm: [-0.5, 0, 0.5],
   pixelsPerMicron: 8,
-  objective: { magnification: 60, immersion: 'Air' },
 };
+/** A slide.json with the field names of the real ones. */
 const manifest = (changes = {}) =>
-  JSON.stringify({ version: 2, codec: 'avif', ...SLIDE, regions: [], ...changes });
+  JSON.stringify({
+    version: 2,
+    codec: 'avif',
+    ...FIELDS,
+    regions: [],
+    sourceOptics: { magnification: 60, numericalAperture: 0.8, immersionType: 'Air' },
+    ...changes,
+  });
 const index = (...words: number[]) => new Uint8Array(new Uint32Array(words).buffer);
 
 /** Level 9 has two tiles with three focus levels each, the levels below have one tile. */
@@ -45,9 +52,10 @@ describe('GET /api/slides', () => {
     });
     const response = await get('');
     expect(response.statusCode).toBe(200);
+    const slide = { revision: 'r1', ...FIELDS, objective: { magnification: 60, immersion: 'Air' } };
     expect(response.json()).toEqual([
-      { id: 'Cell', name: 'Cell', revision: 'r1', ...SLIDE, width: 300 },
-      { id: 'Paw', name: 'Paw', revision: 'r1', ...SLIDE },
+      { ...slide, id: 'Cell', name: 'Cell', width: 300 },
+      { ...slide, id: 'Paw', name: 'Paw' },
     ]);
   });
 
