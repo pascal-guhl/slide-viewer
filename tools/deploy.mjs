@@ -87,5 +87,5 @@ await step('Check the public addresses', help, () =>
     }
   }),
 );
-await step('Remember the commit', help, () => server(`cat > ${GOOD_FILE}`, commit));
+await step('Remember the commit', SERVER_LOGS, () => server(`cat > ${GOOD_FILE}`, commit));
 console.log(`Online: ${PAGES.map((page) => SITE + page).join(' ')}`);
