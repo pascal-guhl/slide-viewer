@@ -24,25 +24,17 @@ export type Slide = SlideGeometry & {
 /** Takes only the fields that the web app gets. Throws if the viewer cannot show the slide. */
 const toSlide = (id: string, revision: string, manifest: Manifest): Slide => {
   const { version, codec, width, height, tileSize, pageTiles, focusLevelsUm } = manifest;
-  const { pixelsPerMicron, sourceOptics } = manifest;
   if (version !== VERSION) throw new Error(`version is ${version}, not ${VERSION}`);
   if (codec !== CODEC) throw new Error(`codec is ${codec}, not ${CODEC}`);
+  const { pixelsPerMicron, sourceOptics } = manifest;
+  const { magnification, immersionType } = sourceOptics;
+  const fields = { width, height, tileSize, pageTiles, focusLevelsUm, pixelsPerMicron };
+  for (const [name, value] of Object.entries({ ...fields, magnification, immersionType })) {
+    if (!value) throw new Error(`${name} is missing`);
+  }
   if (!focusLevelsUm.includes(0)) throw new Error('focusLevelsUm has no nominal level');
-  return {
-    id,
-    name: id,
-    revision,
-    width,
-    height,
-    tileSize,
-    pageTiles,
-    focusLevelsUm,
-    pixelsPerMicron,
-    objective: {
-      magnification: sourceOptics.magnification,
-      immersion: sourceOptics.immersionType,
-    },
-  };
+  const objective = { magnification, immersion: immersionType };
+  return { id, name: id, revision, ...fields, objective };
 };
 
 export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {

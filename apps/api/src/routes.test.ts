@@ -71,14 +71,20 @@ describe('GET /api/slides', () => {
       'Paw/3/slide.json': manifest({ codec: 'webp' }),
       'Paw/4/slide.json': manifest({ focusLevelsUm: [0.5] }),
       'Paw/5/slide.json': '{',
-      'Paw/6/slide.json': manifest(),
+      'Paw/6/slide.json': manifest({ tileSize: undefined }),
+      'Paw/7/slide.json': manifest({ sourceOptics: { magnification: 60 } }),
+      'Paw/8/slide.json': manifest({ sourceOptics: undefined }),
+      'Paw/9/slide.json': manifest(),
     });
-    expect((await get('')).json()).toEqual([expect.objectContaining({ revision: '6' })]);
+    expect((await get('')).json()).toEqual([expect.objectContaining({ revision: '9' })]);
     expect(log.map((line) => (JSON.parse(line) as { msg: string }).msg).sort()).toEqual([
       'Skipped Paw/2/slide.json: version is 3, not 2',
       'Skipped Paw/3/slide.json: codec is webp, not avif',
       'Skipped Paw/4/slide.json: focusLevelsUm has no nominal level',
       expect.stringContaining('Skipped Paw/5/slide.json: '),
+      'Skipped Paw/6/slide.json: tileSize is missing',
+      'Skipped Paw/7/slide.json: immersionType is missing',
+      expect.stringMatching('Skipped Paw/8/slide.json: .*sourceOptics.*undefined'),
     ]);
   });
 
