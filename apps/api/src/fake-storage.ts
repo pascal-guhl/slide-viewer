@@ -6,6 +6,8 @@ import { createS3, type S3 } from './s3-client.ts';
 
 const STATUS = { PARTIAL_CONTENT: 206, NOT_FOUND: 404 } as const;
 const PREFIX = 'slides/';
+/** Requests only carry a path, and URL needs a full address. */
+const ANY_HOST = 'http://storage';
 
 /** For tests that need no slides. */
 export const EMPTY_STORAGE: S3 = {
@@ -37,7 +39,7 @@ export const startStorage = async (files: Readonly<Record<string, Uint8Array | s
   };
 
   const answer: RequestListener = (request, response) => {
-    const { pathname, searchParams } = new URL(request.url ?? '', 'http://storage');
+    const { pathname, searchParams } = new URL(request.url ?? '', ANY_HOST);
     const file = files[pathname.slice(`/bucket/${PREFIX}`.length)];
     const [, first, last] = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? '') ?? [];
     if (searchParams.has('list-type')) response.end(listPage(searchParams));
@@ -51,7 +53,7 @@ export const startStorage = async (files: Readonly<Record<string, Uint8Array | s
   };
 
   const server = createServer((request, response) => {
-    const { pathname, searchParams } = new URL(request.url ?? '', 'http://storage');
+    const { pathname, searchParams } = new URL(request.url ?? '', ANY_HOST);
     const path = searchParams.get('prefix') ?? pathname.slice('/bucket/'.length);
     requests.push([path.slice(PREFIX.length), request.headers.range].join(' ').trim());
     (answers.shift() ?? answer)(request, response);
