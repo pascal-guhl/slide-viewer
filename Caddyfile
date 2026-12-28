@@ -1,0 +1,9 @@
+# SITE_ADDRESS is the public host name. Caddy fetches the certificate for it by itself.
+{$SITE_ADDRESS} {
+	encode
+	header X-Robots-Tag noindex
+	reverse_proxy app:8080 {
+		# Covers the second in which a new version starts.
+		lb_try_duration 10s
+	}
+}

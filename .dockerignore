@@ -1,0 +1,13 @@
+# Only what the build needs. Everything else, .env above all, stays out.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!apps
+!architecture
+!e2e/package.json
+!packages
+**/.env*
+**/node_modules
+**/dist
+**/.angular

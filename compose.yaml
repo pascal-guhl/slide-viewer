@@ -1,0 +1,37 @@
+# Runs on the server in /opt/slide-viewer. tools/deploy.mjs writes IMAGE_TAG to .env there.
+# Set up by hand: server.env with S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_PREFIX and SITE_ADDRESS,
+# and the two key files in secrets/, readable for user 1000.
+name: slide-viewer
+
+x-service: &service
+  restart: unless-stopped
+  env_file: server.env
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+services:
+  app:
+    <<: *service
+    image: ghcr.io/pascal-guhl/slide-viewer:${IMAGE_TAG:?is missing in .env}
+    environment:
+      S3_ACCESS_KEY_ID_FILE: /run/secrets/s3_access_key_id
+      S3_SECRET_ACCESS_KEY_FILE: /run/secrets/s3_secret_access_key
+    secrets: [s3_access_key_id, s3_secret_access_key]
+
+  caddy:
+    <<: *service
+    image: caddy:2.11.9-alpine
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+secrets:
+  s3_access_key_id: { file: ./secrets/s3_access_key_id }
+  s3_secret_access_key: { file: ./secrets/s3_secret_access_key }
+
+volumes:
+  caddy-data:
+  caddy-config:

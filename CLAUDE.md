@@ -25,7 +25,7 @@ signs all S3 requests. Code, comments and docs are in English.
 - Ask until the requirements are clear. Say so if there is a better solution.
 - One topic per branch. Commits: `type(scope): short description` with feat, fix, refactor,
   test, style, docs or chore. Commit in small steps.
-- Never push and never open or merge a pull request. The maintainer does that.
+- Never push, never deploy and never open or merge a pull request. The maintainer does that.
 - Stage by path. No rebase, no reset --hard, no --no-verify.
 - A result has a test count. "Green" without a number is not a result.
 - A failing test gets its cause fixed and stays enabled.
