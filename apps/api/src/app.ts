@@ -13,6 +13,11 @@ type AppOptions = {
 export const buildApp = ({ s3, siteRoot, logger = false }: AppOptions): FastifyInstance => {
   // The default answers 503 while closing. That would cost requests whenever a new version starts.
   const app = Fastify({ logger, return503OnClosing: false });
+  // close() only ends idle connections. One with a request under way would stay open after the
+  // answer, and the old version would run on until Docker kills it.
+  app.addHook('onSend', async (_, reply) => {
+    if (!app.server.listening) reply.header('Connection', 'close');
+  });
   app.get('/healthz', () => ({ status: 'ok' }));
   serveSlides(app, s3);
   if (siteRoot !== undefined) serveSite(app, siteRoot);

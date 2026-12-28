@@ -25,3 +25,17 @@ it('still answers a request that arrives while it shuts down', async () => {
   await closed;
   expect(answer.toString()).toContain('200 OK');
 });
+
+it('ends with the last answer, even if the client keeps its connection open', async () => {
+  let closed: Promise<void> | undefined;
+  const folders = async () => {
+    closed = app.close();
+    await vi.waitUntil(() => !app.server.listening);
+    return [];
+  };
+  const app = buildApp({ s3: { ...EMPTY_STORAGE, folders } });
+  const address = await app.listen({ port: 0, host: '127.0.0.1' });
+  const response = await fetch(`${address}/api/slides`);
+  expect(await response.json()).toEqual([]);
+  await closed;
+});
