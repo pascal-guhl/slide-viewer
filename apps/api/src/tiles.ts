@@ -45,3 +45,5 @@ export const createTiles = (s3: S3) => {
     return length ? read(`${page}.bin`, signal, { start, length }) : undefined;
   };
 };
+
+export type ReadTile = ReturnType<typeof createTiles>;

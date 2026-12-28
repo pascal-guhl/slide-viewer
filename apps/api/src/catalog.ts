@@ -80,3 +80,5 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
 
   return { list, find };
 };
+
+export type Catalog = ReturnType<typeof createCatalog>;

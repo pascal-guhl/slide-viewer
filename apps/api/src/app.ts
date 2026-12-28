@@ -1,7 +1,11 @@
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import { createCatalog } from './catalog.ts';
 import { serveSlides } from './routes.ts';
-import type { S3 } from './s3-client.ts';
+import { StorageError, type S3 } from './s3-client.ts';
 import { serveSite } from './site.ts';
+import { createTiles } from './tiles.ts';
+
+const UNAVAILABLE = 503;
 
 type AppOptions = {
   readonly s3: S3;
@@ -18,8 +22,14 @@ export const buildApp = ({ s3, siteRoot, logger = false }: AppOptions): FastifyI
   app.addHook('onSend', async (_, reply) => {
     if (!app.server.listening) reply.header('Connection', 'close');
   });
+  app.setErrorHandler((error, request, reply) => {
+    // The browser has moved on. That is no error, and nobody reads the answer.
+    if (request.signal.aborted) return reply.hijack();
+    if (error instanceof StorageError) reply.code(UNAVAILABLE);
+    return reply.send(error);
+  });
   app.get('/healthz', () => ({ status: 'ok' }));
-  serveSlides(app, s3);
+  serveSlides(app, createCatalog(s3, app.log), createTiles(s3));
   if (siteRoot !== undefined) serveSite(app, siteRoot);
   return app;
 };

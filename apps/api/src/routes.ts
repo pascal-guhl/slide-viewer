@@ -1,10 +1,9 @@
 import { pageOf, type TileId } from '@slide-viewer/pyramid';
 import type { FastifyInstance } from 'fastify';
-import { createCatalog } from './catalog.ts';
-import { StorageError, type S3 } from './s3-client.ts';
-import { createTiles } from './tiles.ts';
+import type { Catalog } from './catalog.ts';
+import type { ReadTile } from './tiles.ts';
 
-const STATUS = { NO_CONTENT: 204, BAD_REQUEST: 400, NOT_FOUND: 404, UNAVAILABLE: 503 } as const;
+const STATUS = { NO_CONTENT: 204, BAD_REQUEST: 400, NOT_FOUND: 404 } as const;
 // The revision is part of the address, so a tile never changes.
 const CACHE_FOREVER = 'public, max-age=31536000, immutable';
 
@@ -12,17 +11,7 @@ const integer = { type: 'integer' } as const;
 const TILE_PARAMS = { type: 'object', properties: { z: integer, x: integer, y: integer } } as const;
 type TileParams = TileId & { readonly id: string; readonly revision: string };
 
-export const serveSlides = (app: FastifyInstance, s3: S3): void => {
-  const catalog = createCatalog(s3, app.log);
-  const readTile = createTiles(s3);
-
-  app.setErrorHandler((error, request, reply) => {
-    // The browser has moved on. That is no error, and nobody reads the answer.
-    if (request.signal.aborted) return reply.hijack();
-    if (error instanceof StorageError) reply.code(STATUS.UNAVAILABLE);
-    return reply.send(error);
-  });
-
+export const serveSlides = (app: FastifyInstance, catalog: Catalog, readTile: ReadTile): void => {
   app.get('/api/slides', () => catalog.list());
 
   app.get<{ Params: TileParams }>(

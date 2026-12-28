@@ -1,8 +1,8 @@
 # API rules
 
 - Three layers, each uses only the next: routes (HTTP, checks, status codes), catalog and page
-  indexes (slide format), s3-client.ts (S3). buildApp() takes the S3 client as a parameter. Tests
-  connect it to fake-storage.ts.
+  indexes (slide format), s3-client.ts (S3). buildApp() puts them together and takes the S3 client as
+  a parameter. Tests connect it to fake-storage.ts.
 - Only s3-client.ts knows the key: secret file first (S3_ACCESS_KEY_ID_FILE,
   S3_SECRET_ACCESS_KEY_FILE), then the environment variable without _FILE, otherwise stop at
   startup. An empty value counts as missing.
