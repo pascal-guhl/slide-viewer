@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "build": "node build.mjs",
-    "test": "vitest run",
+    "test": "vitest run --exclude '**/*.contract.test.ts'",
+    "test:contract": "vitest run contract --reporter=verbose",
     "typecheck": "tsc"
   },
   "dependencies": {

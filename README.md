@@ -24,6 +24,7 @@ Then open http://localhost:4200.
 | `npm run dev` | Web app on port 4200 and API on port 3000, both follow your changes |
 | `npm run check` | Format, lint, types, unit tests and the architecture model |
 | `npm test -w apps/web` | Unit tests of one folder, also `apps/api` and `packages/pyramid` |
+| `npm run test:contract` | Checks the API with the real storage, needs `.env` |
 | `npm run build` | Web app, API and architecture site, everything into `dist/` |
 | `npm run e2e` | Browser tests. Run `npx playwright install --with-deps chromium` once before |
 | `npm run arch` | Live preview of the architecture site on port 5173 |
