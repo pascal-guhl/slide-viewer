@@ -40,16 +40,18 @@ of every run.
 ## Changed after the review
 
 An agent review covered the code up to
-[388a0c6](https://github.com/pascal-guhl/slide-viewer/commit/388a0c6). I decided on each finding. The row about the block for agents comes
-from a second review, which covered the fixes.
+[388a0c6](https://github.com/pascal-guhl/slide-viewer/commit/388a0c6), a second one the fixes. I
+decided on each finding.
 
 | Finding | Decision |
 |---|---|
-| If a new version did not start, the script did not say how to get back. | Fixed in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582) and [06298f7](https://github.com/pascal-guhl/slide-viewer/commit/06298f7). It prints the command for the last version that worked. |
+| If a new version did not start, the script did not say how to get back. | Fixed in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582) and [16ef37f](https://github.com/pascal-guhl/slide-viewer/commit/16ef37f). It prints the command for the last version that worked. |
 | The script waited ten minutes for the image even with the server out of reach. | Fixed in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582). It checks the connection first. |
-| A typo in the Caddyfile or an image that does not start would only have shown up on the server. | Fixed in [6b19b04](https://github.com/pascal-guhl/slide-viewer/commit/6b19b04) and [f9a099d](https://github.com/pascal-guhl/slide-viewer/commit/f9a099d). The pull request starts everything. |
-| Agents could run the deploy script. A `.env` in a subfolder got into the build. Nothing said which files the server needs. Two strings were written twice. | Fixed in [8304003](https://github.com/pascal-guhl/slide-viewer/commit/8304003), one of the strings in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582). |
-| The block for agents missed other spellings of the command, such as `npm run --silent deploy`. | Fixed in [518b260](https://github.com/pascal-guhl/slide-viewer/commit/518b260) and [f0d06c9](https://github.com/pascal-guhl/slide-viewer/commit/f0d06c9). |
+| A typo in the Caddyfile or an image that does not start would only have shown up on the server. | Fixed in [aaf63c5](https://github.com/pascal-guhl/slide-viewer/commit/aaf63c5) and [09df487](https://github.com/pascal-guhl/slide-viewer/commit/09df487). The pull request starts everything. |
+| Agents could run the deploy script. A `.env` in a subfolder got into the build. Nothing said which files the server needs. Two strings were written twice. | Fixed in [784441b](https://github.com/pascal-guhl/slide-viewer/commit/784441b), one of the strings in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582). |
+| The block for agents missed other spellings of the command, such as `npm run --silent deploy`, and did not cover `ssh`. | Fixed in [bd25c0c](https://github.com/pascal-guhl/slide-viewer/commit/bd25c0c), [3c48729](https://github.com/pascal-guhl/slide-viewer/commit/3c48729), [e857107](https://github.com/pascal-guhl/slide-viewer/commit/e857107) and [c920792](https://github.com/pascal-guhl/slide-viewer/commit/c920792). |
+| If the start in the pull request failed, nothing showed why. If only the last step of the script failed, it advised going back although the new version was online. `compose.yaml` did not say who has to read the key files. | Fixed in [1a4978f](https://github.com/pascal-guhl/slide-viewer/commit/1a4978f), [089f55b](https://github.com/pascal-guhl/slide-viewer/commit/089f55b) and [3b779c5](https://github.com/pascal-guhl/slide-viewer/commit/3b779c5). |
+| In a fork the pull request could not start its own image. | Fixed in [756a273](https://github.com/pascal-guhl/slide-viewer/commit/756a273). |
 | `npm run deploy -- main` takes the local `main`, which can be old. | Not changed. The script shows which commit it takes, and without an argument it takes the newest. |
 | A commit on `main` gets an image even if its checks fail. | Not changed. Checks have to pass before a merge, so this needs two pull requests that only break together. |
 | A missing file under `/architecture/` gives the start page instead of 404. | Not changed. Only the LikeC4 router knows its addresses. |
