@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 const SITE = 'https://playgroundp.de';
 const PAGES = ['/healthz', '/', '/architecture/'];
 const IMAGE = 'ghcr.io/pascal-guhl/slide-viewer';
+const MAIN = 'origin/main';
 const SERVER = 'viewer'; // Host alias in ~/.ssh/config
 const FOLDER = '/opt/slide-viewer';
 
@@ -14,7 +15,11 @@ const PAUSE_MS = 5_000;
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' });
 const server = (command, input = '') =>
-  execFileSync('ssh', [SERVER, `cd ${FOLDER} && ${command}`], { input, stdio: 'pipe' });
+  execFileSync('ssh', [SERVER, `cd ${FOLDER} && ${command}`], {
+    input,
+    encoding: 'utf8',
+    stdio: 'pipe',
+  });
 
 const retry = async (timeout, action) => {
   const end = Date.now() + timeout;
@@ -42,30 +47,37 @@ const step = async (name, logs, action) => {
   }
 };
 
-const commit = await step('Find the commit', 'git log --oneline origin/main', () => {
+const commit = await step('Find the commit', `git log --oneline ${MAIN}`, () => {
   git('fetch', '--quiet', 'origin', 'main');
-  const sha = git('rev-parse', '--verify', `${process.argv[2] ?? 'origin/main'}^{commit}`).trim();
-  git('merge-base', '--is-ancestor', sha, 'origin/main'); // Fails if it is not on main.
+  const sha = git('rev-parse', '--verify', `${process.argv[2] ?? MAIN}^{commit}`).trim();
+  git('merge-base', '--is-ancestor', sha, MAIN); // Fails if it is not on main.
   return sha;
 });
+// There is no .env before the first deploy.
+const before = await step('Reach the server', `ssh ${SERVER}`, () => server('cat .env || true'));
+const [previous] = before.match(/[0-9a-f]{40}/) ?? [];
+const help =
+  previous && previous !== commit
+    ? `${SERVER_LOGS}\nGo back: npm run deploy -- ${previous}`
+    : SERVER_LOGS;
 await step(`Wait for the image of ${commit}`, BUILD_LOGS, () =>
   retry(IMAGE_TIMEOUT_MS, () => server(`docker manifest inspect ${IMAGE}:${commit}`)),
 );
-await step('Copy the configuration', SERVER_LOGS, () => {
+await step('Copy the configuration', help, () => {
   for (const file of ['compose.yaml', 'Caddyfile']) {
     server(`cat > ${file}`, git('show', `${commit}:${file}`));
   }
   server('cat > .env', `IMAGE_TAG=${commit}\n`);
 });
-await step('Pull the image', SERVER_LOGS, () => server('docker compose pull --quiet'));
-await step('Start the containers', SERVER_LOGS, () => server('docker compose up --detach --wait'));
+await step('Pull the image', help, () => server('docker compose pull --quiet'));
+await step('Start the containers', help, () => server('docker compose up --detach --wait'));
 // A changed Caddyfile does not restart Caddy.
-await step('Load the Caddyfile', SERVER_LOGS, () =>
+await step('Load the Caddyfile', help, () =>
   retry(SITE_TIMEOUT_MS, () =>
     server('docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile'),
   ),
 );
-await step('Check the public addresses', SERVER_LOGS, () =>
+await step('Check the public addresses', help, () =>
   retry(SITE_TIMEOUT_MS, async () => {
     for (const page of PAGES) {
       const { ok, status } = await fetch(SITE + page);
