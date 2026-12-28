@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 10
     env:
       IMAGE_TAG: ci
+      HTTPS_PORT: 8443 # 443 can be taken on GitHub's machines.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +37,7 @@ jobs:
           mkdir secrets
           echo test | tee secrets/s3_access_key_id > secrets/s3_secret_access_key
           echo SITE_ADDRESS=localhost > server.env
+          echo "services: { caddy: { ports: !override ['$HTTPS_PORT:443'] } }" > compose.override.yaml
           docker compose up --detach --wait
           curl --head --fail --fail-early --insecure --retry 5 --retry-all-errors \
-            https://localhost/{healthz,,architecture/}
+            "https://localhost:$HTTPS_PORT/"{healthz,,architecture/}
