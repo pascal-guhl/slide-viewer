@@ -32,12 +32,12 @@ jobs:
       - run: npm run build
       # Starts everything as on the server, so a broken image, compose.yaml or Caddyfile shows up
       # here and not after the merge.
-      - run: docker build --tag "ghcr.io/$GITHUB_REPOSITORY:$IMAGE_TAG" .
       - run: |
           mkdir secrets
           echo test | tee secrets/s3_access_key_id > secrets/s3_secret_access_key
           echo SITE_ADDRESS=localhost > server.env
-          echo "services: { caddy: { ports: !override ['$HTTPS_PORT:443'] } }" > compose.override.yaml
-          docker compose up --detach --wait
+          echo "services: { app: { build: . }, caddy: { ports: !override ['$HTTPS_PORT:443'] } }" \
+            > compose.override.yaml
+          docker compose up --build --detach --wait
           curl --head --fail --fail-early --insecure --retry 5 --retry-all-errors \
             "https://localhost:$HTTPS_PORT/"{healthz,,architecture/}

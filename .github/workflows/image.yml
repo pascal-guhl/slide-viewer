@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   image:
+    if: github.repository == 'pascal-guhl/slide-viewer' # A fork has no server to put it on.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
