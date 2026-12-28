@@ -1,4 +1,4 @@
-import { levelSize, type SlideGeometry } from './levels.ts';
+import { levelSize, maxLevel, type SlideGeometry } from './levels.ts';
 
 const ABSENT = 0xffffffff;
 const WORD_BYTES = 4;
@@ -13,10 +13,23 @@ type Page = {
 /** The bytes of a tile in the .bin file. */
 export type ByteRange = { readonly start: number; readonly length: number };
 
-/** The page of a tile. Pages at the right and bottom edge have fewer columns and rows. */
+const isWithin = (position: number, count: number): boolean =>
+  Number.isInteger(position) && position >= 0 && position < count;
+
+/**
+ * The page of a tile. Pages at the right and bottom edge have fewer columns and rows.
+ * Throws if the slide has no such tile, because its slot could belong to another one.
+ */
 export const pageOf = (slide: SlideGeometry, z: number, x: number, y: number): Page => {
   const { pageTiles } = slide;
   const level = levelSize(slide, z);
+  if (
+    !isWithin(z, maxLevel(slide) + 1) ||
+    !isWithin(x, level.columns) ||
+    !isWithin(y, level.rows)
+  ) {
+    throw new RangeError(`There is no tile ${z}/${x}/${y}`);
+  }
   const px = Math.floor(x / pageTiles);
   const py = Math.floor(y / pageTiles);
   return {
@@ -37,6 +50,9 @@ export const slotOf = (
 ): number => {
   const { pageTiles, focusLevelsUm } = slide;
   const page = pageOf(slide, z, x, y);
+  if (!isWithin(focusIndex, focusLevelsUm.length)) {
+    throw new RangeError(`There is no focus level at index ${focusIndex}`);
+  }
   const tile = (x % pageTiles) * page.rows + (y % pageTiles);
   return tile * focusLevelsUm.length + focusIndex;
 };

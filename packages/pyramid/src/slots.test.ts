@@ -48,6 +48,17 @@ it('takes tile size, page size and focus levels from the slide', () => {
   expect(slotOf(slide, 10, 9, 6, 1)).toBe(16);
 });
 
+// Without the checks, the row below the level gets slot 62, which belongs to tile (1, 0).
+it.each([
+  { what: 'a level above the highest', z: 19, x: 0, y: 0, focusIndex: 12 },
+  { what: 'a column left of the level', z: 10, x: -1, y: 0, focusIndex: 12 },
+  { what: 'a row below the level', z: 10, x: 0, y: 2, focusIndex: 12 },
+  { what: 'half a column', z: 10, x: 1.5, y: 0, focusIndex: 12 },
+  { what: 'a focus level that indexOf did not find', z: 10, x: 1, y: 0, focusIndex: -1 },
+])('slotOf throws for $what', ({ z, x, y, focusIndex }) => {
+  expect(() => slotOf(RATPAW, z, x, y, focusIndex)).toThrow(RangeError);
+});
+
 describe('pageOf', () => {
   it.each([
     { z: 18, x: 40, y: 0, page: { px: 1, py: 0, columns: 36, rows: 36 } },
