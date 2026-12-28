@@ -10,5 +10,6 @@
 - Tiles: Cache-Control public, max-age=31536000, immutable. The revision is part of the URL.
 - A missing tile is 204, not an error.
 - Merge identical running requests. At most 64 requests to S3 at a time.
-- The SDK tries again twice on network errors and 5xx. After that the API answers 503.
+- The SDK tries again twice on network errors and 5xx, but only until an answer begins. After that
+  the API answers 503.
 - No key, signature or signed URL in logs or responses.
