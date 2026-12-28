@@ -17,11 +17,6 @@ type AppOptions = {
 export const buildApp = ({ s3, siteRoot, logger = false }: AppOptions): FastifyInstance => {
   // The default answers 503 while closing. That would cost requests whenever a new version starts.
   const app = Fastify({ logger, return503OnClosing: false });
-  // close() only ends idle connections. One with a request under way would stay open after the
-  // answer, and the old version would run on until Docker kills it.
-  app.addHook('onSend', async (_, reply) => {
-    if (!app.server.listening) reply.header('Connection', 'close');
-  });
   app.setErrorHandler((error, request, reply) => {
     // The browser has moved on. That is no error, and nobody reads the answer.
     if (request.signal.aborted) return reply.hijack();
