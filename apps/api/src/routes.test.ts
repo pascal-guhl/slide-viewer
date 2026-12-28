@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { once } from 'node:events';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { buildApp } from './app.ts';
 import { startStorage } from './fake-storage.ts';
 
+const ABSENT = 0xffffffff;
 const SLIDE = {
   width: 512,
   height: 256,
@@ -13,12 +15,24 @@ const SLIDE = {
 };
 const manifest = (changes = {}) =>
   JSON.stringify({ version: 2, codec: 'avif', ...SLIDE, regions: [], ...changes });
+const index = (...words: number[]) => new Uint8Array(new Uint32Array(words).buffer);
 
-const start = async (files: Readonly<Record<string, Uint8Array | string>>) => {
+/** Level 9 has two tiles with three focus levels each, the levels below have one tile. */
+const PAW = {
+  'Paw/r1/slide.json': manifest(),
+  'Paw/r1/z9/0/0.idx': index(0, 2, 5, 9, 11, ABSENT, 6),
+  'Paw/r1/z9/0/0.bin': 'aabbbccccddeeeeee',
+  'Paw/r1/z8/0/0.idx': index(ABSENT, ABSENT, 0, 4),
+  'Paw/r1/z7/0/0.idx': index(ABSENT),
+  'Paw/r1/z6/0/0.idx': index(0),
+};
+
+const start = async (files: Readonly<Record<string, Uint8Array | string>> = PAW) => {
   const storage = await startStorage(files);
   const log: string[] = [];
   const stream = { write: (line: string) => void log.push(line) };
   const app = buildApp({ s3: storage.s3, logger: { level: 'warn', stream } });
+  onTestFinished(() => app.close());
   const get = (url: string) => app.inject({ method: 'GET', url: `/api/slides${url}` });
   return { ...storage, app, get, log };
 };
@@ -69,5 +83,89 @@ describe('GET /api/slides', () => {
     answers.push(undefined, undefined, (_, response) => response.writeHead(403).end());
     expect((await get('')).statusCode).toBe(503);
     expect((await get('')).json()).toHaveLength(1);
+  });
+});
+
+describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
+  it.each([
+    ['9/0/0', 'bbb'],
+    ['9/1/0', 'eeeeee'], // The last one of its page.
+  ])('sends tile %s on the nominal focus level', async (tile, content) => {
+    const { get } = await start();
+    const response = await get(`/Paw/r1/tiles/${tile}`);
+    expect(response.statusCode).toBe(200);
+    expect(response.headers).toMatchObject({
+      'content-type': 'image/avif',
+      'cache-control': 'public, max-age=31536000, immutable',
+    });
+    expect(response.body).toBe(content);
+  });
+
+  it.each([
+    ['an absent tile', 204, '8/0/0'],
+    ['a tile on an empty page', 204, '7/0/0'],
+    ['a tile with a broken index', 500, '6/0/0'],
+    ['a tile without an index', 500, '5/0/0'],
+    ['a tile beside the slide', 400, '9/2/0'],
+    ['a tile above the slide', 400, '9/0/-1'],
+    ['a tile below full resolution', 400, '10/0/0'],
+    ['half a tile', 400, '9/0.5/0'],
+    ['a letter', 400, '9/x/0'],
+  ])('%s gets %i: %s', async (_, status, tile) => {
+    const { get } = await start();
+    expect((await get(`/Paw/r1/tiles/${tile}`)).statusCode).toBe(status);
+  });
+
+  it.each(['Paw/r2', 'Other/r1'])('the unknown slide %s gets 404', async (slide) => {
+    const { get } = await start();
+    const response = await get(`/${slide}/tiles/9/0/0`);
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ message: `There is no slide ${slide}` });
+  });
+
+  it('loads the list and the index of a page only once', async () => {
+    const { get, requests } = await start();
+    await Promise.all(['9/0/0', '9/1/0', '9/1/0'].map((tile) => get(`/Paw/r1/tiles/${tile}`)));
+    await get('/Paw/r1/tiles/9/0/0');
+    expect(requests).toEqual([
+      '',
+      'Paw/',
+      'Paw/r1/slide.json',
+      'Paw/r1/z9/0/0.idx',
+      'Paw/r1/z9/0/0.bin bytes=2-4',
+      'Paw/r1/z9/0/0.bin bytes=11-16',
+      'Paw/r1/z9/0/0.bin bytes=2-4',
+    ]);
+  });
+
+  it('stops the request to the storage when the browser cancels', async () => {
+    const { app, get, answers, server, log } = await start();
+    await get('');
+    const closed = vi.fn();
+    answers.push((_, response) => response.on('close', closed));
+    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    const cancel = new AbortController();
+    const response = fetch(`${address}/api/slides/Paw/r1/tiles/9/0/0`, { signal: cancel.signal });
+    await once(server, 'request');
+    cancel.abort();
+    await expect(response).rejects.toThrow('aborted');
+    await vi.waitUntil(() => closed.mock.calls.length > 0);
+    await app.close();
+    expect(log).toEqual([]);
+  });
+
+  it('answers 503 and logs the reason without the key if the storage fails', async () => {
+    const { get, answers, log } = await start();
+    await get('');
+    answers.push((request, response) => {
+      const { authorization = '' } = request.headers;
+      response.writeHead(403).end(`<Error><Code>SignatureDoesNotMatch</Code>
+        <Message>${authorization}</Message>
+        <AWSAccessKeyId>invented-key-id</AWSAccessKeyId></Error>`);
+    });
+    const response = await get('/Paw/r1/tiles/9/0/0');
+    expect(response.statusCode).toBe(503);
+    expect(log).toEqual([expect.stringContaining('Paw/r1/z9/0/0.idx: SignatureDoesNotMatch 403')]);
+    expect([...log, response.body].join()).not.toMatch(/invented|AWS4/);
   });
 });

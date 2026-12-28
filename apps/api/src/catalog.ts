@@ -36,6 +36,7 @@ const toSlide = (id: string, revision: string, manifest: Manifest): Slide => {
 };
 
 export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
+  let known: readonly Slide[] | undefined;
   let loading: Promise<readonly Slide[]> | undefined;
 
   const readSlide = async (id: string, revision: string): Promise<Slide | undefined> => {
@@ -58,7 +59,8 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
         return Promise.all(revisions.map((revision) => readSlide(id, revision)));
       }),
     );
-    return slides.flat().filter((slide) => slide !== undefined);
+    known = slides.flat().filter((slide) => slide !== undefined);
+    return known;
   };
 
   /** Asks the storage every time, so a new slide shows up without a restart. */
@@ -69,5 +71,10 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
     return loading;
   };
 
-  return { list };
+  const find = async (id: string, revision: string): Promise<Slide | undefined> => {
+    const slides = known ?? (await list());
+    return slides.find((slide) => slide.id === id && slide.revision === revision);
+  };
+
+  return { list, find };
 };
