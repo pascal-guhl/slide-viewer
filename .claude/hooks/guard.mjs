@@ -12,7 +12,7 @@ const rules = [
     message: 'Pull requests and repository settings are for the maintainer.' },
   { pattern: /\b(npm|node)\s[^;&|\n]*([\s"'=]deploy|\bdeploy\.mjs)\b/,
     message: 'The maintainer deploys.' },
-  { pattern: /\b(ssh|scp|sftp)\s/,
+  { pattern: /\b(ssh|scp|sftp|rsync)\b/,
     message: 'The server and its keys are for the maintainer.' },
   { pattern: git(String.raw`reset\b[^;&|]*--hard`),
     message: 'reset --hard is off: commit or ask first.' },
