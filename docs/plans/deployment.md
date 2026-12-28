@@ -19,7 +19,7 @@ new version does not start, the same command brings the last one back.
 | GitHub builds an image after every merge. It goes online by hand, with `npm run deploy`. | GitHub needs no access to the server. | A merge alone does not change the site. |
 | The script takes only commits on `main`, with the `compose.yaml` and the Caddyfile of that commit. | Going back brings back the old configuration as well. | Nothing can be tried on the server before the merge. |
 | While a new version starts, Caddy holds requests for up to ten seconds. | No request gets lost, and one container is enough. | If the app is really down, the error takes ten seconds to appear. |
-| The S3 keys are files on the server that only the app container gets. | They are neither in the repository nor in the image nor at GitHub. | A new key has to be put there by hand. |
+| The S3 keys are files on the server that only the app container gets. | They are neither in the repository nor in the image nor at GitHub. A separate vault would need a key of its own, again as a file on the server. | A new key has to be put there by hand. |
 
 ## Tests
 
@@ -40,7 +40,7 @@ of every run.
 ## Changed after the review
 
 An agent review covered the code up to
-[388a0c6](https://github.com/pascal-guhl/slide-viewer/commit/388a0c6). I decided on each finding.
+[388a0c6](https://github.com/pascal-guhl/slide-viewer/commit/388a0c6), a second one the fixes. I decided on each finding.
 
 | Finding | Decision |
 |---|---|
@@ -48,6 +48,7 @@ An agent review covered the code up to
 | The script waited ten minutes for the image even with the server out of reach. | Fixed in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582). It checks the connection first. |
 | A typo in the Caddyfile or an image that does not start would only have shown up on the server. | Fixed in [6b19b04](https://github.com/pascal-guhl/slide-viewer/commit/6b19b04) and [f9a099d](https://github.com/pascal-guhl/slide-viewer/commit/f9a099d). The pull request starts everything. |
 | Agents could run the deploy script. A `.env` in a subfolder got into the build. Nothing said which files the server needs. Two strings were written twice. | Fixed in [8304003](https://github.com/pascal-guhl/slide-viewer/commit/8304003), one of the strings in [c0f0582](https://github.com/pascal-guhl/slide-viewer/commit/c0f0582). |
+| The block for agents missed other spellings of the command, such as `npm run --silent deploy`. | Fixed in [518b260](https://github.com/pascal-guhl/slide-viewer/commit/518b260). |
 | `npm run deploy -- main` takes the local `main`, which can be old. | Not changed. The script shows which commit it takes, and without an argument it takes the newest. |
 | A commit on `main` gets an image even if its checks fail. | Not changed. Checks have to pass before a merge, so this needs two pull requests that only break together. |
 | A missing file under `/architecture/` gives the start page instead of 404. | Not changed. Only the LikeC4 router knows its addresses. |
