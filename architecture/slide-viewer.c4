@@ -34,6 +34,9 @@ model {
       routes = component 'Tile routes' {
         description 'Checks slide, revision and coordinates'
       }
+      catalog = component 'Catalog' {
+        description 'Lists the slides and reads their slide.json'
+      }
       index = component 'Page indexes' {
         description 'Finds the byte range of a tile and keeps indexes in memory'
       }
@@ -52,9 +55,11 @@ model {
   viewer.web.loader -> viewer.web.renderer 'decoded image'
   viewer.web.renderer -> viewer.web.store 'evicted tile keys'
   viewer.web.loader -> viewer.api.routes 'GET tile' { technology 'HTTPS, same origin' }
+  viewer.api.routes -> viewer.api.catalog 'known slides'
   viewer.api.routes -> viewer.api.index 'tile coordinates'
+  viewer.api.catalog -> viewer.api.signer 'folders and slide.json'
   viewer.api.index -> viewer.api.signer 'byte range'
-  viewer.api.signer -> bucket 'signed range request' { technology 'HTTPS, SigV4' }
+  viewer.api.signer -> bucket 'signed requests' { technology 'HTTPS, SigV4' }
 }
 
 deployment {
