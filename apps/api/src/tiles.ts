@@ -12,7 +12,9 @@ const readIndex = (slide: Slide, tiles: number, file: Uint8Array): PageIndex => 
   for (let tile = 0; tile < tiles; tile += 1) {
     // The focus levels of a tile lie next to each other.
     const range = byteRange(file, tile * levels + nominal);
-    if (range) index.set([range.start, range.length], tile * 2);
+    if (!range) continue;
+    if (range.length <= 0) throw new RangeError(`Broken index: tile ${tile} has no length`);
+    index.set([range.start, range.length], tile * 2);
   }
   return index;
 };
@@ -24,6 +26,8 @@ export const createTiles = (s3: S3) => {
   const read = async (path: string, signal: AbortSignal, range?: ByteRange) => {
     const bytes = await s3.read(path, { range, signal });
     if (!bytes) throw new Error(`${path} is missing`);
+    // The browser would keep half a tile for a year.
+    if (range && bytes.length !== range.length) throw new Error(`${path} is too short`);
     return bytes;
   };
 

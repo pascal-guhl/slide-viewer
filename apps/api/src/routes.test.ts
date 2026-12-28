@@ -32,6 +32,11 @@ const PAW = {
   'Paw/r1/z8/0/0.idx': index(ABSENT, ABSENT, 0, 4),
   'Paw/r1/z7/0/0.idx': index(ABSENT),
   'Paw/r1/z6/0/0.idx': index(0),
+  'Paw/r1/z4/0/0.idx': index(5, 5, 3, 4),
+  'Paw/r1/z4/0/0.bin': 'aaabbccc',
+  'Paw/r1/z3/0/0.idx': index(0, 5, 5, 4),
+  'Paw/r1/z2/0/0.idx': index(ABSENT, 0, ABSENT, 4),
+  'Paw/r1/z2/0/0.bin': 'aaa',
 };
 
 const start = async (files: Readonly<Record<string, Uint8Array | string>> = PAW) => {
@@ -114,6 +119,9 @@ describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
     ['a tile on an empty page', 204, '7/0/0'],
     ['a tile with a broken index', 500, '6/0/0'],
     ['a tile without an index', 500, '5/0/0'],
+    ['a tile that ends before it starts', 500, '4/0/0'],
+    ['a tile that ends where it starts', 500, '3/0/0'],
+    ['a tile in a file that is too short', 500, '2/0/0'],
     ['a tile beside the slide', 400, '9/2/0'],
     ['a tile above the slide', 400, '9/0/-1'],
     ['a tile below full resolution', 400, '10/0/0'],
