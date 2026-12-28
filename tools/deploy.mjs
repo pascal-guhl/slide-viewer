@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const SITE = 'https://playgroundp.de';
-const PAGES = ['/healthz', '/', '/architecture/'];
+const PAGES = ['/healthz', '/', '/architecture/', '/api/slides'];
 const IMAGE = 'ghcr.io/pascal-guhl/slide-viewer';
 const MAIN = 'origin/main';
 const SERVER = 'viewer'; // Host alias in ~/.ssh/config
