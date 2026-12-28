@@ -8,7 +8,7 @@ Drawn with WebGPU, state in NgRx Store.
 
 ## Run it locally
 
-You need Node.js 24.15 or a later 24 release.
+You need Node.js 24.15 or a later 24 release, on macOS or Linux. On Windows use WSL.
 
 ```sh
 npm ci
@@ -24,7 +24,7 @@ Then open http://localhost:4200. The API reads `.env` if there is one. For the S
 | `npm run check` | Format, lint, types, unit tests and the architecture model |
 | `npm test -w apps/web` | Unit tests of one folder, also `apps/api` and `packages/pyramid` |
 | `npm run build` | Web app, API and architecture site, everything into `dist/` |
-| `npm run e2e` | Browser tests. Run `npx playwright install chromium` once before |
+| `npm run e2e` | Browser tests. Run `npx playwright install --with-deps chromium` once before |
 | `npm run arch` | Live preview of the architecture site on port 5173 |
 | `npm run deploy` | Puts the newest commit of `main` online, needs access to the server |
 
