@@ -38,6 +38,7 @@ jobs:
           echo SITE_ADDRESS=localhost > server.env
           echo "services: { app: { build: . }, caddy: { ports: !override ['$HTTPS_PORT:443'] } }" \
             > compose.override.yaml
+          trap 'docker compose logs --tail 80' ERR
           docker compose up --build --detach --wait
           curl --head --fail --fail-early --insecure --retry 5 --retry-all-errors \
             "https://localhost:$HTTPS_PORT/"{healthz,,architecture/}
