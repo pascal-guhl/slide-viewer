@@ -10,7 +10,7 @@ const rules = [
     message: 'The maintainer pushes. Commit and say that the branch is ready.' },
   { pattern: /\bgh\s+(pr\s+(create|merge|close)|repo\s+(create|edit|delete)|api\b)/,
     message: 'Pull requests and repository settings are for the maintainer.' },
-  { pattern: /\bnpm\s[^;&|]*[\s"']deploy\b|\bnode\s[^;&|]*\bdeploy\.mjs\b/,
+  { pattern: /\b(npm|node)\s[^;&|\n]*([\s"'=]deploy|\bdeploy\.mjs)\b/,
     message: 'The maintainer deploys.' },
   { pattern: git(String.raw`reset\b[^;&|]*--hard`),
     message: 'reset --hard is off: commit or ask first.' },
