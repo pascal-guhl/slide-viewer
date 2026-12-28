@@ -66,7 +66,7 @@ export const byteRange = (index: Uint8Array, slot: number): ByteRange | null => 
   const extraWord = index.byteLength / WORD_BYTES - 1;
 
   // The index of an empty page is one absent word.
-  if (extraWord === 0) return null;
+  if (extraWord === 0 && wordAt(0) === ABSENT) return null;
   const start = wordAt(slot);
   if (start === ABSENT) return null;
 

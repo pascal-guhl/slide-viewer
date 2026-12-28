@@ -96,6 +96,7 @@ describe('byteRange', () => {
   it('throws for a slot outside the file', () => {
     expect(() => byteRange(indexFile(0, 700, 30), 2)).toThrow(RangeError);
     expect(() => byteRange(indexFile(0, 700, 30), 187)).toThrow(RangeError);
+    expect(() => byteRange(indexFile(30), 0)).toThrow(RangeError);
   });
 
   it('reads an index that starts at an odd place in its buffer', () => {
