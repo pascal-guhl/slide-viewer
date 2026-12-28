@@ -2,10 +2,16 @@ import { once } from 'node:events';
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { onTestFinished } from 'vitest';
-import { createS3 } from './s3-client.ts';
+import { createS3, type S3 } from './s3-client.ts';
 
 const STATUS = { PARTIAL_CONTENT: 206, NOT_FOUND: 404 } as const;
 const PREFIX = 'slides/';
+
+/** For tests that need no slides. */
+export const EMPTY_STORAGE: S3 = {
+  folders: () => Promise.resolve([]),
+  read: () => Promise.resolve(undefined),
+};
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
 export const startStorage = async (files: Readonly<Record<string, Uint8Array | string>> = {}) => {

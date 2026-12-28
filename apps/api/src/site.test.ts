@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from './app.ts';
+import { EMPTY_STORAGE } from './fake-storage.ts';
 
 const FILES = {
   'web/index.html': 'web app',
@@ -25,7 +26,8 @@ describe('built sites', () => {
     rmSync(siteRoot, { recursive: true });
   });
 
-  const get = (url: string) => buildApp({ siteRoot }).inject({ method: 'GET', url });
+  const get = (url: string) =>
+    buildApp({ s3: EMPTY_STORAGE, siteRoot }).inject({ method: 'GET', url });
 
   it.each([
     ['/', 'web app'],
@@ -52,6 +54,6 @@ describe('built sites', () => {
 });
 
 it('serves no pages without a site folder', async () => {
-  const response = await buildApp().inject({ method: 'GET', url: '/' });
+  const response = await buildApp({ s3: EMPTY_STORAGE }).inject({ method: 'GET', url: '/' });
   expect(response.statusCode).toBe(404);
 });

@@ -8,15 +8,16 @@ Drawn with WebGPU, state in NgRx Store.
 
 ## Run it locally
 
-You need Node.js 24.15 or a later 24 release, on macOS or Linux. On Windows use WSL.
+You need Node.js 24.15 or a later 24 release, on macOS or Linux. On Windows use WSL. The API also
+needs access to the slides: copy `.env.example` to `.env` and fill it in. Without it, only the web
+app starts.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Then open http://localhost:4200. The API reads `.env` if there is one. For the S3 access, copy
-`.env.example` to `.env` and fill it in.
+Then open http://localhost:4200.
 
 | Command | What it does |
 |---|---|
