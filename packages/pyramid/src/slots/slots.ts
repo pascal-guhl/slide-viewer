@@ -53,6 +53,7 @@ export const byteRange = (index: Uint8Array, slot: number): ByteRange | null => 
 
   // A tile ends where the next present one starts. The extra word is the length of the last one.
   let next = slot + 1;
+  // eslint-disable-next-line no-restricted-syntax -- stops at the next present one, often at once
   while (next < extraWord && wordAt(next) === ABSENT) next += 1;
   return { start, length: next === extraWord ? wordAt(extraWord) : wordAt(next) - start };
 };

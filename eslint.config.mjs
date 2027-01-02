@@ -13,6 +13,25 @@ const COMPARED_STRING = {
   message: 'Compare with a named constant from an `as const` object.',
 };
 
+// The files that CLAUDE.md asks for. A type that typeof derives from a value stays with the value.
+const FILE_PER_KIND = [
+  {
+    selector:
+      ':matches(Program, ExportNamedDeclaration) > TSTypeAliasDeclaration:not(:has(TSTypeQuery))',
+    message: 'Put the type into a .types.ts file beside the code.',
+  },
+  {
+    selector:
+      ':matches(Program, ExportNamedDeclaration) > VariableDeclaration > VariableDeclarator > :matches(Literal, UnaryExpression, ArrayExpression, ObjectExpression, TSAsExpression, TSSatisfiesExpression).init',
+    message: 'Put the fixed value into a .constants.ts file, for tests into .test-data.ts.',
+  },
+];
+const LOOP = {
+  selector:
+    ':matches(ForStatement, ForInStatement, ForOfStatement, WhileStatement, DoWhileStatement)',
+  message: 'Describe the result with map, filter, flatMap or find. Otherwise give the reason.',
+};
+
 export default defineConfig(
   globalIgnores(['**/dist/', '**/.angular/', '**/playwright-report/', '**/test-results/']),
   {
@@ -43,7 +62,7 @@ export default defineConfig(
         'error',
         { ...ALLOWED_NUMBERS, ignoreReadonlyClassProperties: true },
       ],
-      'no-restricted-syntax': ['error', COMPARED_STRING],
+      'no-restricted-syntax': ['error', COMPARED_STRING, ...FILE_PER_KIND, LOOP],
     },
   },
   {
@@ -54,6 +73,8 @@ export default defineConfig(
       'no-restricted-syntax': [
         'error',
         COMPARED_STRING,
+        ...FILE_PER_KIND,
+        LOOP,
         {
           selector:
             'ClassDeclaration:has(> Decorator[expression.callee.name="Component"]) CallExpression[callee.property.name="subscribe"]',
@@ -81,9 +102,36 @@ export default defineConfig(
     },
   },
   {
+    // The topics of the API only know each other's types. buildApp hands each one what it needs.
+    files: ['apps/api/src/{site,slides,storage}/**/*.ts'],
+    ignores: ['**/*.{test,test-helpers}.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/app/**', '**/site/**', '**/slides/**', '**/storage/**'],
+              allowTypeImports: true,
+              message: 'Take it as a parameter. buildApp puts the parts together.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Tests state their expected values directly.
     files: ['**/*.{test,spec,test-data,test-helpers}.ts', 'e2e/**/*.ts'],
-    rules: { '@typescript-eslint/no-magic-numbers': 'off', 'no-restricted-syntax': 'off' },
+    rules: {
+      '@typescript-eslint/no-magic-numbers': 'off',
+      'no-restricted-syntax': ['error', ...FILE_PER_KIND, LOOP],
+    },
+  },
+  {
+    // Here types and fixed values belong. A configuration is itself the place for its values.
+    files: ['**/*.{types,constants,test-data,config}.ts', '**/app.routes.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   {
     files: ['apps/web/**/*.html'],
