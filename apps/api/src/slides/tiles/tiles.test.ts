@@ -93,12 +93,16 @@ describe(`GET ${API_ROUTE.TILE}`, () => {
   });
 
   it('answers 503 and logs the reason without the key if the storage fails', async () => {
-    const { getSlides, getTile, answers, log } = await startApi(PAW);
+    const { getSlides, getTile, answers, environment, log } = await startApi(PAW);
     await getSlides();
     answers.push(refuseKey);
     const response = await getTile('9/0/0');
     expect(response.statusCode).toBe(503);
     expect(log).toEqual([expect.stringContaining('Paw/r1/z9/0/0.idx: SignatureDoesNotMatch 403')]);
-    expect([...log, response.body].join()).not.toMatch(/invented|AWS4/);
+    const { S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = environment;
+    // A signature starts with AWS4.
+    [S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, 'AWS4'].forEach((secret) => {
+      expect([...log, response.body].join()).not.toContain(secret);
+    });
   });
 });
