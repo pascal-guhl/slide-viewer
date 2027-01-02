@@ -1,4 +1,4 @@
-import { manifest } from '../catalog/catalog.test-data.ts';
+import { manifest } from '../slides.test-data.ts';
 
 const ABSENT = 0xffffffff;
 

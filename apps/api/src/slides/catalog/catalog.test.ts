@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { FIELDS, manifest } from '../slides.test-data.ts';
 import { startApi } from '../slides.test-helpers.ts';
-import { FIELDS, manifest } from './catalog.test-data.ts';
 
 describe('GET /api/slides', () => {
   it('lists every slide with what the viewer needs', async () => {
