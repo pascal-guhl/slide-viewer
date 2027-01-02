@@ -68,10 +68,18 @@ After both reviews I asked for a structure that can stay as it is when the web a
 - Every topic has a folder. Types, fixed values, test data and test helpers lie in files of their own.
 - `packages/api-contract` has the addresses, the status codes and the type of a slide. The web app and
   the browser tests will use the same ones.
+- Fixed values with a meaning have a name. Only `app.ts` and the routes know Fastify, only
+  `s3-client.ts` knows the AWS SDK.
+- A test takes addresses and made-up data from one place, and spells out what it expects.
 - `CLAUDE.md` has the rules, and ESLint checks most of them.
 
-[These changes](https://github.com/pascal-guhl/slide-viewer/compare/3cb039a...a90d421) leave the
+[These changes](https://github.com/pascal-guhl/slide-viewer/compare/3cb039a...54ffb57) leave the
 answers of the API as they were. The old and the new version answered 1567 requests in the same way
-and asked the storage for the same files. 38 more deliberate mistakes showed that no test covered the
-time limit for the list, which has one now. An agent review of this part had nine small findings, all
-of them fixed.
+and asked the storage for the same files. 70 more deliberate mistakes showed two gaps in the tests:
+the time limit for the list and the message for a missing tile. Both have a test now.
+
+Two agent reviews of this part had 14 findings. One was important: after a change of the log, the API
+would have ended as soon as nobody read it any more
+([ec758f2](https://github.com/pascal-guhl/slide-viewer/commit/ec758f2)).
+One stays as it is: the health status lies in the shared package, although only the API needs it so
+far. The others are fixed.
