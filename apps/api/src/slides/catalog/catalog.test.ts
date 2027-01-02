@@ -1,14 +1,15 @@
+import { API_ROUTE } from '@slide-viewer/api-contract';
 import { describe, expect, it } from 'vitest';
 import { FIELDS, manifest } from '../slides.test-data.ts';
 import { startApi } from '../slides.test-helpers.ts';
 
-describe('GET /api/slides', () => {
+describe(`GET ${API_ROUTE.SLIDES}`, () => {
   it('lists every slide with what the viewer needs', async () => {
-    const { get } = await startApi({
+    const { getSlides } = await startApi({
       'Cell/r1/slide.json': manifest({ width: 300 }),
       'Paw/r1/slide.json': manifest(),
     });
-    const response = await get('');
+    const response = await getSlides();
     expect(response.statusCode).toBe(200);
     const slide = { revision: 'r1', ...FIELDS, objective: { magnification: 60, immersion: 'Air' } };
     expect(response.json()).toEqual([
@@ -18,7 +19,7 @@ describe('GET /api/slides', () => {
   });
 
   it('skips what it cannot show and says why', async () => {
-    const { get, log } = await startApi({
+    const { getSlides, log } = await startApi({
       'Paw/1/other.json': manifest(),
       'Paw/2/slide.json': manifest({ version: 3 }),
       'Paw/3/slide.json': manifest({ codec: 'webp' }),
@@ -29,7 +30,7 @@ describe('GET /api/slides', () => {
       'Paw/8/slide.json': manifest({ sourceOptics: undefined }),
       'Paw/9/slide.json': manifest(),
     });
-    expect((await get('')).json()).toEqual([expect.objectContaining({ revision: '9' })]);
+    expect((await getSlides()).json()).toEqual([expect.objectContaining({ revision: '9' })]);
     expect(log.map((line) => (JSON.parse(line) as { msg: string }).msg).sort()).toEqual([
       'Skipped Paw/2/slide.json: version is 3, not 2',
       'Skipped Paw/3/slide.json: codec is webp, not avif',
@@ -43,17 +44,17 @@ describe('GET /api/slides', () => {
 
   it('finds a new slide without a restart', async () => {
     const files: Record<string, string> = { 'Paw/r1/slide.json': manifest() };
-    const { get } = await startApi(files);
-    expect((await get('')).json()).toHaveLength(1);
+    const { getSlides } = await startApi(files);
+    expect((await getSlides()).json()).toHaveLength(1);
     files['Cell/r1/slide.json'] = manifest();
-    expect((await get('')).json()).toHaveLength(2);
+    expect((await getSlides()).json()).toHaveLength(2);
   });
 
   it('answers 503 and not a shorter list if the storage fails', async () => {
-    const { get, answers } = await startApi({ 'Paw/r1/slide.json': manifest() });
+    const { getSlides, answers } = await startApi({ 'Paw/r1/slide.json': manifest() });
     // Both lists work, slide.json does not.
     answers.push(undefined, undefined, (_, response) => response.writeHead(403).end());
-    expect((await get('')).statusCode).toBe(503);
-    expect((await get('')).json()).toHaveLength(1);
+    expect((await getSlides()).statusCode).toBe(503);
+    expect((await getSlides()).json()).toHaveLength(1);
   });
 });

@@ -1,7 +1,8 @@
 // Checks the API with the real storage: npm run test:contract. Needs the keys in .env.
-import type { Slide } from '@slide-viewer/api-contract';
+import { API_ROUTE, type Slide } from '@slide-viewer/api-contract';
 import { expect, it } from 'vitest';
 import { buildApp } from '../app/app.ts';
+import { tileAddress } from '../slides/slides.test-helpers.ts';
 import { createS3 } from './s3-client/s3-client.ts';
 import { pixelSize, recordRanges } from './storage.test-helpers.ts';
 
@@ -9,7 +10,7 @@ process.loadEnvFile('../../.env');
 // The client accepts the parts only with status 206.
 const { s3, ranges } = recordRanges(createS3(process.env));
 const app = buildApp({ s3 });
-const list = await app.inject({ method: 'GET', url: '/api/slides' });
+const list = await app.inject(API_ROUTE.SLIDES);
 const slides = list.statusCode === 200 ? list.json<Slide[]>() : [];
 const byId = new Map(slides.map((slide) => [slide.id, slide]));
 
@@ -37,8 +38,8 @@ it.each([
   ['Malaria', '14/33/13', 24347905, 11425, '224 x 256'],
   ['Malaria', '14/0/27', 374152, 3555, '256 x 64'],
 ])('%s %s starts at %i, has %i bytes and %s pixels', async (id, tile, start, length, pixels) => {
-  const url = `/api/slides/${id}/${byId.get(id)?.revision ?? ''}/tiles/${tile}`;
-  const response = await app.inject({ method: 'GET', url });
+  const slide = `${id}/${byId.get(id)?.revision ?? ''}`;
+  const response = await app.inject(tileAddress(tile, slide));
   expect(response.statusCode, response.body).toBe(200);
   expect(ranges.at(-1)).toEqual({ start, length });
   expect(response.rawPayload).toHaveLength(length);

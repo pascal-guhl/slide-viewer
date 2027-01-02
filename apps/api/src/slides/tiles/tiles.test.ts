@@ -1,16 +1,16 @@
 import { once } from 'node:events';
-import { tilePath } from '@slide-viewer/api-contract';
+import { API_ROUTE, tilePath } from '@slide-viewer/api-contract';
 import { describe, expect, it, vi } from 'vitest';
-import { startApi } from '../slides.test-helpers.ts';
+import { startApi, tileAddress } from '../slides.test-helpers.ts';
 import { PAW } from './tiles.test-data.ts';
 
-describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
+describe(`GET ${API_ROUTE.TILE}`, () => {
   it.each([
     ['9/0/0', 'bbb'],
     ['9/1/0', 'eeeeee'], // The last one of its page.
   ])('sends tile %s on the nominal focus level', async (tile, content) => {
-    const { get } = await startApi(PAW);
-    const response = await get(`/Paw/r1/tiles/${tile}`);
+    const { getTile } = await startApi(PAW);
+    const response = await getTile(tile);
     expect(response.statusCode).toBe(200);
     expect(response.headers).toMatchObject({
       'content-type': 'image/avif',
@@ -33,13 +33,13 @@ describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
     ['half a tile', 400, '9/0.5/0'],
     ['a letter', 400, '9/x/0'],
   ])('%s gets %i: %s', async (_, status, tile) => {
-    const { get } = await startApi(PAW);
-    expect((await get(`/Paw/r1/tiles/${tile}`)).statusCode).toBe(status);
+    const { getTile } = await startApi(PAW);
+    expect((await getTile(tile)).statusCode).toBe(status);
   });
 
   it.each(['Paw/r2', 'Other/r1'])('the unknown slide %s gets 404', async (slide) => {
-    const { get } = await startApi(PAW);
-    const response = await get(`/${slide}/tiles/9/0/0`);
+    const { getTile } = await startApi(PAW);
+    const response = await getTile('9/0/0', slide);
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ message: `There is no slide ${slide}` });
   });
@@ -54,9 +54,9 @@ describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
   });
 
   it('loads the list and the index of a page only once', async () => {
-    const { get, requests } = await startApi(PAW);
-    await Promise.all(['9/0/0', '9/1/0', '9/1/0'].map((tile) => get(`/Paw/r1/tiles/${tile}`)));
-    await get('/Paw/r1/tiles/9/0/0');
+    const { getTile, requests } = await startApi(PAW);
+    await Promise.all(['9/0/0', '9/1/0', '9/1/0'].map((tile) => getTile(tile)));
+    await getTile('9/0/0');
     expect(requests).toEqual([
       '',
       'Paw/',
@@ -69,13 +69,13 @@ describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
   });
 
   it('stops the request to the storage when the browser cancels', async () => {
-    const { app, get, answers, server, log } = await startApi(PAW);
-    await get('');
+    const { app, getSlides, answers, server, log } = await startApi(PAW);
+    await getSlides();
     const closed = vi.fn();
     answers.push((_, response) => response.on('close', closed));
     const address = await app.listen({ port: 0, host: '127.0.0.1' });
     const cancel = new AbortController();
-    const response = fetch(`${address}/api/slides/Paw/r1/tiles/9/0/0`, { signal: cancel.signal });
+    const response = fetch(address + tileAddress('9/0/0'), { signal: cancel.signal });
     await once(server, 'request');
     cancel.abort();
     await expect(response).rejects.toThrow('aborted');
@@ -85,15 +85,15 @@ describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
   });
 
   it('answers 503 and logs the reason without the key if the storage fails', async () => {
-    const { get, answers, log } = await startApi(PAW);
-    await get('');
+    const { getSlides, getTile, answers, log } = await startApi(PAW);
+    await getSlides();
     answers.push((request, response) => {
       const { authorization = '' } = request.headers;
       response.writeHead(403).end(`<Error><Code>SignatureDoesNotMatch</Code>
         <Message>${authorization}</Message>
         <AWSAccessKeyId>invented-key-id</AWSAccessKeyId></Error>`);
     });
-    const response = await get('/Paw/r1/tiles/9/0/0');
+    const response = await getTile('9/0/0');
     expect(response.statusCode).toBe(503);
     expect(log).toEqual([expect.stringContaining('Paw/r1/z9/0/0.idx: SignatureDoesNotMatch 403')]);
     expect([...log, response.body].join()).not.toMatch(/invented|AWS4/);

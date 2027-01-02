@@ -14,8 +14,7 @@ describe('built sites', () => {
     rmSync(siteRoot, { recursive: true });
   });
 
-  const get = (url: string) =>
-    buildApp({ s3: EMPTY_STORAGE, siteRoot }).inject({ method: 'GET', url });
+  const get = (url: string) => buildApp({ s3: EMPTY_STORAGE, siteRoot }).inject(url);
 
   it.each([
     ['/', 'web app'],
@@ -42,6 +41,6 @@ describe('built sites', () => {
 });
 
 it('serves no pages without a site folder', async () => {
-  const response = await buildApp({ s3: EMPTY_STORAGE }).inject({ method: 'GET', url: '/' });
+  const response = await buildApp({ s3: EMPTY_STORAGE }).inject('/');
   expect(response.statusCode).toBe(404);
 });
