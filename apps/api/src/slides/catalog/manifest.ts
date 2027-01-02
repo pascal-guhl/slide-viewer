@@ -11,9 +11,9 @@ export const toSlide = (id: string, revision: string, manifest: Manifest): Slide
   const { pixelsPerMicron, sourceOptics } = manifest;
   const { magnification, immersionType } = sourceOptics;
   const fields = { width, height, tileSize, pageTiles, focusLevelsUm, pixelsPerMicron };
-  for (const [name, value] of Object.entries({ ...fields, magnification, immersionType })) {
-    if (!value) throw new Error(`${name} is missing`);
-  }
+  const needed = { ...fields, magnification, immersionType };
+  const missing = Object.entries(needed).find(([, value]) => !value);
+  if (missing) throw new Error(`${missing[0]} is missing`);
   if (!focusLevelsUm.includes(0)) throw new Error('focusLevelsUm has no nominal level');
   const objective = { magnification, immersion: immersionType };
   return { id, name: id, revision, ...fields, objective };

@@ -66,13 +66,12 @@ export const createS3 = (environment: Environment): S3 => {
     folders: (path) =>
       limited(`list ${path}`, async (abortSignal) => {
         const query = { Bucket: bucket, Prefix: prefix + path, Delimiter: '/' };
-        const names: string[] = [];
-        for await (const page of paginateListObjectsV2({ client }, query, { abortSignal })) {
-          for (const { Prefix = '' } of page.CommonPrefixes ?? []) {
-            names.push(Prefix.slice(query.Prefix.length, -1));
-          }
-        }
-        return names;
+        const pages = await Array.fromAsync(
+          paginateListObjectsV2({ client }, query, { abortSignal }),
+        );
+        return pages
+          .flatMap((page) => page.CommonPrefixes ?? [])
+          .map(({ Prefix = '' }) => Prefix.slice(query.Prefix.length, -1));
       }),
     read: (path, { range, signal = new AbortController().signal } = {}) => {
       const rangeHeader = range && `bytes=${range.start}-${range.start + range.length - 1}`;
