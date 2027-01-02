@@ -1,7 +1,7 @@
 # Slide API
 
 Plan for the list of the slides and their tiles in `apps/api`. An agent proposed it after a trial
-outside this repository, and I approved it before the first commit. The last section says what
+outside this repository, and I approved it before the first commit. The last two sections say what
 changed after the review. The plan is not updated after the merge.
 
 ## Goal
@@ -60,3 +60,18 @@ decided on each finding.
 | If a file ends before the tile starts, the answer is 503 instead of 500. | Not changed. Browsers do not store it, and the log shows the reason. |
 | No test notices if someone takes `keepalive off` out of the Caddyfile. | Not changed. The problem only shows up sometimes, so a test would not be reliable. |
 | A slide without an objective is left out, although its tiles could be shown. | Not changed. Both slides have one. |
+
+## A new structure before the merge
+
+After both reviews I asked for a structure that can stay as it is when the web app comes:
+
+- Every topic has a folder. Types, fixed values, test data and test helpers lie in files of their own.
+- `packages/api-contract` has the addresses, the status codes and the type of a slide. The web app and
+  the browser tests will use the same ones.
+- `CLAUDE.md` has the rules, and ESLint checks most of them.
+
+[These changes](https://github.com/pascal-guhl/slide-viewer/compare/3cb039a...a90d421) leave the
+answers of the API as they were. The old and the new version answered 1567 requests in the same way
+and asked the storage for the same files. 38 more deliberate mistakes showed that no test covered the
+time limit for the list, which has one now. An agent review of this part had nine small findings, all
+of them fixed.
