@@ -1,11 +1,10 @@
+import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { createCatalog } from './catalog.ts';
 import { serveSlides } from './routes.ts';
 import { StorageError, type S3 } from './s3-client.ts';
 import { serveSite } from './site.ts';
 import { createTiles } from './tiles.ts';
-
-const UNAVAILABLE = 503;
 
 type AppOptions = {
   readonly s3: S3;
@@ -20,10 +19,10 @@ export const buildApp = ({ s3, siteRoot, logger = false }: AppOptions): FastifyI
   app.setErrorHandler((error, request, reply) => {
     // The browser has moved on. That is no error, and nobody reads the answer.
     if (request.signal.aborted) return reply.hijack();
-    if (error instanceof StorageError) reply.code(UNAVAILABLE);
+    if (error instanceof StorageError) reply.code(HTTP_STATUS.UNAVAILABLE);
     return reply.send(error);
   });
-  app.get('/healthz', () => ({ status: 'ok' }));
+  app.get(API_ROUTE.HEALTH, () => ({ status: 'ok' }));
   serveSlides(app, createCatalog(s3, app.log), createTiles(s3));
   if (siteRoot !== undefined) serveSite(app, siteRoot);
   return app;

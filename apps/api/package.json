@@ -13,6 +13,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
     "@fastify/static": "^11.0.0",
+    "@slide-viewer/api-contract": "*",
     "@slide-viewer/pyramid": "*",
     "fastify": "^5.12.10"
   },

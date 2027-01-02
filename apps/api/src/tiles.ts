@@ -1,5 +1,5 @@
+import type { Slide } from '@slide-viewer/api-contract';
 import { byteRange, pageOf, slotOf, type ByteRange, type TileId } from '@slide-viewer/pyramid';
-import type { Slide } from './catalog.ts';
 import type { S3 } from './s3-client.ts';
 
 /** Start and length of every tile of a page on the nominal focus level. Length 0: absent. */

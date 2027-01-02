@@ -2,7 +2,7 @@
 
 ## Architecture
 Data flows one way: a page dispatches an action, the store changes, loader and renderer follow
-selectors and report back with actions. packages/pyramid is open to every folder.
+selectors and report back with actions. Both packages are open to every folder.
 
 | Folder in src/app | Owns | May import |
 |---|---|---|

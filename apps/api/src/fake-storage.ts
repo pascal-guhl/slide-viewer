@@ -1,10 +1,10 @@
 import { once } from 'node:events';
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import { onTestFinished } from 'vitest';
 import { createS3, type S3 } from './s3-client.ts';
 
-const STATUS = { PARTIAL_CONTENT: 206, NOT_FOUND: 404 } as const;
 const PREFIX = 'slides/';
 /** Requests only carry a path, and URL needs a full address. */
 const ANY_HOST = 'http://storage';
@@ -44,11 +44,11 @@ export const startStorage = async (files: Readonly<Record<string, Uint8Array | s
     const [, first, last] = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? '') ?? [];
     if (searchParams.has('list-type')) response.end(listPage(searchParams));
     else if (file === undefined) {
-      response.writeHead(STATUS.NOT_FOUND).end('<Error><Code>NoSuchKey</Code></Error>');
+      response.writeHead(HTTP_STATUS.NOT_FOUND).end('<Error><Code>NoSuchKey</Code></Error>');
     } else if (first === undefined) response.end(file);
     else {
       const part = Buffer.from(file).subarray(Number(first), Number(last) + 1);
-      response.writeHead(STATUS.PARTIAL_CONTENT).end(part);
+      response.writeHead(HTTP_STATUS.PARTIAL_CONTENT).end(part);
     }
   };
 

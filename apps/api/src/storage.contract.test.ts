@@ -1,8 +1,8 @@
 // Checks the API with the real storage: npm run test:contract. Needs the keys in .env.
+import type { Slide } from '@slide-viewer/api-contract';
 import type { ByteRange } from '@slide-viewer/pyramid';
 import { expect, it } from 'vitest';
 import { buildApp } from './app.ts';
-import type { Slide } from './catalog.ts';
 import { createS3 } from './s3-client.ts';
 
 process.loadEnvFile('../../.env');

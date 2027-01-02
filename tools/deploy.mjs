@@ -1,9 +1,10 @@
 // Puts one commit of main online: npm run deploy, or npm run deploy -- <commit> for an older one.
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { API_ROUTE } from '@slide-viewer/api-contract';
 
 const SITE = 'https://playgroundp.de';
-const PAGES = ['/healthz', '/', '/architecture/', '/api/slides'];
+const PAGES = [API_ROUTE.HEALTH, '/', '/architecture/', API_ROUTE.SLIDES];
 const IMAGE = 'ghcr.io/pascal-guhl/slide-viewer';
 const MAIN = 'origin/main';
 const SERVER = 'viewer'; // Host alias in ~/.ssh/config

@@ -1,3 +1,4 @@
+import type { Slide } from '@slide-viewer/api-contract';
 import type { SlideGeometry } from '@slide-viewer/pyramid';
 import type { FastifyBaseLogger } from 'fastify';
 import type { S3 } from './s3-client.ts';
@@ -11,14 +12,6 @@ type Manifest = SlideGeometry & {
   readonly codec: string;
   readonly pixelsPerMicron: number;
   readonly sourceOptics: { readonly magnification: number; readonly immersionType: string };
-};
-
-export type Slide = SlideGeometry & {
-  readonly id: string;
-  readonly name: string;
-  readonly revision: string;
-  readonly pixelsPerMicron: number;
-  readonly objective: { readonly magnification: number; readonly immersion: string };
 };
 
 /** Takes only the fields that the web app gets. Throws if the viewer cannot show the slide. */

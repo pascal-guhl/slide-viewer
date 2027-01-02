@@ -1,4 +1,5 @@
 import { once } from 'node:events';
+import { tilePath } from '@slide-viewer/api-contract';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { buildApp } from './app.ts';
 import { startStorage } from './fake-storage.ts';
@@ -143,6 +144,15 @@ describe('GET /api/slides/:id/:revision/tiles/:z/:x/:y', () => {
     const response = await get(`/${slide}/tiles/9/0/0`);
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ message: `There is no slide ${slide}` });
+  });
+
+  it('understands the addresses that tilePath builds', async () => {
+    const { app } = await start();
+    const tile = { z: 9, x: 1, y: 0 };
+    const known = await app.inject(tilePath({ id: 'Paw', revision: 'r1' }, tile));
+    expect(known.body).toBe('eeeeee');
+    const unknown = await app.inject(tilePath({ id: 'Paw 50%', revision: 'r/1' }, tile));
+    expect(unknown.json()).toMatchObject({ message: 'There is no slide Paw 50%/r/1' });
   });
 
   it('loads the list and the index of a page only once', async () => {

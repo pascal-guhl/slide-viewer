@@ -6,6 +6,7 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY architecture/package.json architecture/
 COPY e2e/package.json e2e/
+COPY packages/api-contract/package.json packages/api-contract/
 COPY packages/pyramid/package.json packages/pyramid/
 RUN npm ci
 COPY . .

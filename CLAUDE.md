@@ -10,7 +10,8 @@ signs all S3 requests. Code, comments and docs are in English.
 | e2e | e2e/CLAUDE.md |
 
 ## Architecture
-- apps/web and apps/api share code only through packages/pyramid: pure functions, no I/O, no
+- Workspaces share code only through packages: pyramid has the math of the tiles, api-contract the
+  addresses and status codes of the API and the type of a slide. Pure functions, no I/O, no
   framework.
 - architecture/slide-viewer.c4 shows how the parts connect. If a change departs from it, say so in
   your summary.

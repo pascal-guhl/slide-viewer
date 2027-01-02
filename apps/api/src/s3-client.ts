@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { GetObjectCommand, NoSuchKey, paginateListObjectsV2, S3Client } from '@aws-sdk/client-s3';
+import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import type { ByteRange } from '@slide-viewer/pyramid';
 import { mergeRequests } from './merge-requests.ts';
 
 const MAX_CONNECTIONS = 64;
 const TIME_LIMIT_MS = 5_000;
-const PARTIAL_CONTENT = 206;
 
 type Environment = Readonly<Record<string, string | undefined>>;
 type ReadOptions = {
@@ -86,7 +86,7 @@ export const createS3 = (environment: Environment): S3 => {
     try {
       const { $metadata, Body } = await client.send(new GetObjectCommand(file), { abortSignal });
       // Otherwise the whole file is on its way, with all tiles and focus levels of the page.
-      if (rangeHeader && $metadata.httpStatusCode !== PARTIAL_CONTENT) {
+      if (rangeHeader && $metadata.httpStatusCode !== HTTP_STATUS.PARTIAL_CONTENT) {
         throw new StorageError(`${path}: the whole file instead of a part`);
       }
       return await Body?.transformToByteArray();
