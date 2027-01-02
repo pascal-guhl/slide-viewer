@@ -13,20 +13,20 @@ import type { Environment } from './s3-client.types.ts';
 import { readSettings } from './s3-settings.ts';
 
 /** Keeps only what is safe. The errors of the SDK can repeat the key ID and the signature. */
-const reasonOf = (error: unknown): string => {
+function reasonOf(error: unknown): string {
   const { name, code, $metadata } = error as Error & {
     readonly code?: string;
     readonly $metadata?: { readonly httpStatusCode?: number };
   };
   return [name, code, $metadata?.httpStatusCode].filter(Boolean).join(' ');
-};
+}
 
 /** One limit for waiting, answering and the retries of the SDK together. */
-const limited = async <Result>(
+async function limited<Result>(
   what: string,
   action: (signal: AbortSignal) => Promise<Result>,
   stop = new AbortController().signal,
-): Promise<Result> => {
+): Promise<Result> {
   const limit = AbortSignal.timeout(TIME_LIMIT_MS);
   try {
     return await action(AbortSignal.any([stop, limit]));
@@ -35,9 +35,9 @@ const limited = async <Result>(
     const reason = limit.aborted ? `no answer within ${TIME_LIMIT_MS} ms` : reasonOf(error);
     throw new StorageError(`${what}: ${reason}`);
   }
-};
+}
 
-export const createS3 = (environment: Environment): S3 => {
+export function createS3(environment: Environment): S3 {
   const { bucket, prefix, endpoint, region, credentials } = readSettings(environment);
   const agent = { maxSockets: MAX_CONNECTIONS };
   const client = new S3Client({
@@ -84,4 +84,4 @@ export const createS3 = (environment: Environment): S3 => {
       );
     },
   };
-};
+}

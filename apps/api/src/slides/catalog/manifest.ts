@@ -4,7 +4,7 @@ import { SUPPORTED } from './catalog.constants.ts';
 import type { Manifest } from './catalog.types.ts';
 
 /** Takes only the fields that the web app gets. Throws if the viewer cannot show the slide. */
-export const toSlide = (id: string, revision: string, manifest: Manifest): Slide => {
+export function toSlide(id: string, revision: string, manifest: Manifest): Slide {
   const { version, codec, width, height, tileSize, pageTiles, focusLevelsUm } = manifest;
   const { VERSION, CODEC } = SUPPORTED;
   if (version !== VERSION) throw new Error(`version is ${version}, not ${VERSION}`);
@@ -20,4 +20,4 @@ export const toSlide = (id: string, revision: string, manifest: Manifest): Slide
   }
   const objective = { magnification, immersion: immersionType };
   return { id, name: id, revision, ...fields, objective };
-};
+}

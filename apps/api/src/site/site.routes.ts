@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { SITE_FOLDER, SITE_ROUTE, START_FILE } from './site.constants.ts';
 
 /** Serves the built web app and the architecture site. In development Angular's server does that. */
-export const serveSite = (app: FastifyInstance, siteRoot: string): void => {
+export function serveSite(app: FastifyInstance, siteRoot: string): void {
   const web = resolve(siteRoot, SITE_FOLDER.WEB);
   const architecture = resolve(siteRoot, SITE_FOLDER.ARCHITECTURE);
 
@@ -23,4 +23,4 @@ export const serveSite = (app: FastifyInstance, siteRoot: string): void => {
     },
     { prefix: SITE_ROUTE.ARCHITECTURE },
   );
-};
+}

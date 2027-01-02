@@ -9,7 +9,7 @@ import { StorageError } from '../storage/storage-error.ts';
 import { LOG_LEVEL } from './app.constants.ts';
 import type { AppOptions } from './app.types.ts';
 
-export const buildApp = ({ s3, siteRoot, log }: AppOptions): FastifyInstance => {
+export function buildApp({ s3, siteRoot, log }: AppOptions): FastifyInstance {
   const app = Fastify({
     logger: log ? { level: LOG_LEVEL, stream: log } : false,
     // The default answers 503 while closing. That would cost requests whenever a new version starts.
@@ -27,4 +27,4 @@ export const buildApp = ({ s3, siteRoot, log }: AppOptions): FastifyInstance => 
   serveTiles(app, catalog, createTiles(s3));
   if (siteRoot !== undefined) serveSite(app, siteRoot);
   return app;
-};
+}

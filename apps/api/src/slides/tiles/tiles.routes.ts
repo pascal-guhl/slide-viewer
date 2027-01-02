@@ -5,7 +5,7 @@ import type { Catalog } from '../catalog/catalog.types.ts';
 import { CACHE_FOREVER, TILE_PARAMS, TILE_TYPE } from './tiles.constants.ts';
 import type { ReadTile, TileParams } from './tiles.types.ts';
 
-export const serveTiles = (app: FastifyInstance, catalog: Catalog, readTile: ReadTile): void => {
+export function serveTiles(app: FastifyInstance, catalog: Catalog, readTile: ReadTile): void {
   app.get<{ Params: TileParams }>(
     API_ROUTE.TILE,
     { schema: { params: TILE_PARAMS } },
@@ -25,4 +25,4 @@ export const serveTiles = (app: FastifyInstance, catalog: Catalog, readTile: Rea
       return tile ? reply.type(TILE_TYPE).send(tile) : reply.code(HTTP_STATUS.NO_CONTENT).send();
     },
   );
-};
+}

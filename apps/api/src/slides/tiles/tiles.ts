@@ -5,7 +5,7 @@ import { NOMINAL_FOCUS_UM } from '../slides.constants.ts';
 import { NUMBERS_PER_TILE, PAGE_FILE } from './tiles.constants.ts';
 import type { PageIndex, ReadTile } from './tiles.types.ts';
 
-const readIndex = (slide: Slide, tiles: number, file: Uint8Array): PageIndex => {
+function readIndex(slide: Slide, tiles: number, file: Uint8Array): PageIndex {
   const levels = slide.focusLevelsUm.length;
   const nominal = slide.focusLevelsUm.indexOf(NOMINAL_FOCUS_UM);
   const ranges = Array.from({ length: tiles }, (_, tile) => {
@@ -16,9 +16,9 @@ const readIndex = (slide: Slide, tiles: number, file: Uint8Array): PageIndex => 
     return range;
   });
   return Uint32Array.from(ranges.flatMap((range) => [range?.start ?? 0, range?.length ?? 0]));
-};
+}
 
-export const createTiles = (s3: S3): ReadTile => {
+export function createTiles(s3: S3): ReadTile {
   // A revision never changes, so every index is loaded once and stays. Both slides need about 6 MB.
   const indexes = new Map<string, PageIndex>();
 
@@ -44,4 +44,4 @@ export const createTiles = (s3: S3): ReadTile => {
     const [start = 0, length = 0] = index.subarray(tile * NUMBERS_PER_TILE);
     return length ? read(page + PAGE_FILE.TILES, signal, { start, length }) : undefined;
   };
-};
+}

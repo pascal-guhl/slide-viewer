@@ -9,8 +9,8 @@ export const FIELDS = {
 };
 
 /** A slide.json with the field names of the real ones. */
-export const manifest = (changes = {}): string =>
-  JSON.stringify({
+export function manifest(changes = {}): string {
+  return JSON.stringify({
     version: 2,
     codec: 'avif',
     ...FIELDS,
@@ -18,3 +18,4 @@ export const manifest = (changes = {}): string =>
     sourceOptics: { magnification: 60, numericalAperture: 0.8, immersionType: 'Air' },
     ...changes,
   });
+}

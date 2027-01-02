@@ -15,7 +15,7 @@ import {
 import type { Files } from './fake-storage.types.ts';
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
-export const startStorage = async (files: Files = {}) => {
+export async function startStorage(files: Files = {}) {
   /** Path and range of every request so far. */
   const requests: string[] = [];
   /** Special answers for the next requests, undefined for a normal one. */
@@ -66,4 +66,4 @@ export const startStorage = async (files: Files = {}) => {
   const { port } = server.address() as AddressInfo;
   const environment = { ...SETTINGS, S3_ENDPOINT: `http://${HOST}:${port}` };
   return { s3: createS3(environment), environment, requests, answers, server };
-};
+}

@@ -5,7 +5,7 @@ import type { Catalog, Manifest } from './catalog.types.ts';
 import { toSlide } from './manifest.ts';
 
 /** `warn` gets a message for every slide that the list leaves out. */
-export const createCatalog = (s3: S3, warn: (message: string) => void): Catalog => {
+export function createCatalog(s3: S3, warn: (message: string) => void): Catalog {
   let known: readonly Slide[] | undefined;
   let loading: Promise<readonly Slide[]> | undefined;
 
@@ -46,4 +46,4 @@ export const createCatalog = (s3: S3, warn: (message: string) => void): Catalog 
   };
 
   return { list, find };
-};
+}

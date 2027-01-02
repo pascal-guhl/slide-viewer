@@ -5,7 +5,7 @@ import type { Running, Start } from './merge-requests.types.ts';
  * Identical requests that run at the same time become one. Whoever cancels stops waiting at once,
  * but the request itself only stops when nobody waits for it any more.
  */
-export const mergeRequests = <Result>() => {
+export function mergeRequests<Result>() {
   const running = new Map<string, Running<Result>>();
 
   const begin = (key: string, start: Start<Result>): Running<Result> => {
@@ -33,4 +33,4 @@ export const mergeRequests = <Result>() => {
       }
     }
   };
-};
+}

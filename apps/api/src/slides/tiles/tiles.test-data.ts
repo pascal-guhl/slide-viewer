@@ -2,7 +2,9 @@ import { manifest } from '../slides.test-data.ts';
 
 const ABSENT = 0xffffffff;
 
-const index = (...words: number[]) => new Uint8Array(new Uint32Array(words).buffer);
+function index(...words: number[]) {
+  return new Uint8Array(new Uint32Array(words).buffer);
+}
 
 /** Level 9 has two tiles with three focus levels each, the levels below have one tile. */
 export const PAW = {

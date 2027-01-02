@@ -13,17 +13,21 @@ const secrets = readFileSync('.env', 'utf8')
   .filter(Boolean)
   .map(([, name, value]) => ({ name, value }));
 
-const stagedDiff = () => [
-  [
-    'staged diff',
-    execFileSync('git', ['diff', '--cached', '--text'], { encoding: 'latin1', maxBuffer: 1e9 }),
-  ],
-];
-const filesIn = (folder) =>
-  readdirSync(folder, { recursive: true, withFileTypes: true })
+function stagedDiff() {
+  return [
+    [
+      'staged diff',
+      execFileSync('git', ['diff', '--cached', '--text'], { encoding: 'latin1', maxBuffer: 1e9 }),
+    ],
+  ];
+}
+
+function filesIn(folder) {
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name))
     .map((path) => [path, readFileSync(path, 'latin1')]);
+}
 
 const folders = process.argv.slice(2);
 const sources = folders.length > 0 ? folders.flatMap(filesIn) : stagedDiff();
