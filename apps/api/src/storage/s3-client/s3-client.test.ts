@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { startStorage } from '../fake-storage/fake-storage.ts';
-import { createS3, StorageError } from './s3-client.ts';
+import { StorageError } from '../storage-error.ts';
+import { createS3 } from './s3-client.ts';
 
 const text = (bytes?: Uint8Array) => bytes && Buffer.from(bytes).toString();
 const busy: RequestListener = (_, response) => {

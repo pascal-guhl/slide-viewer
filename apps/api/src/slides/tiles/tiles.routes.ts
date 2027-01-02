@@ -1,8 +1,8 @@
 import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
 import { pageOf, type TileId } from '@slide-viewer/pyramid';
 import type { FastifyInstance } from 'fastify';
-import type { Catalog } from './catalog/catalog.ts';
-import type { ReadTile } from './tiles/tiles.ts';
+import type { Catalog } from '../catalog/catalog.ts';
+import type { ReadTile } from './tiles.ts';
 
 // The revision is part of the address, so a tile never changes.
 const CACHE_FOREVER = 'public, max-age=31536000, immutable';
@@ -11,9 +11,7 @@ const integer = { type: 'integer' } as const;
 const TILE_PARAMS = { type: 'object', properties: { z: integer, x: integer, y: integer } } as const;
 type TileParams = TileId & { readonly id: string; readonly revision: string };
 
-export const serveSlides = (app: FastifyInstance, catalog: Catalog, readTile: ReadTile): void => {
-  app.get(API_ROUTE.SLIDES, () => catalog.list());
-
+export const serveTiles = (app: FastifyInstance, catalog: Catalog, readTile: ReadTile): void => {
   app.get<{ Params: TileParams }>(
     API_ROUTE.TILE,
     { schema: { params: TILE_PARAMS } },
