@@ -1,4 +1,4 @@
-import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
+import { API_ROUTE, HEALTH_STATUS, HTTP_STATUS } from '@slide-viewer/api-contract';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { serveSite } from '../site/site.ts';
 import { serveCatalog } from '../slides/catalog/catalog.routes.ts';
@@ -17,7 +17,7 @@ export const buildApp = ({ s3, siteRoot, logger = false }: AppOptions): FastifyI
     if (error instanceof StorageError) reply.code(HTTP_STATUS.UNAVAILABLE);
     return reply.send(error);
   });
-  app.get(API_ROUTE.HEALTH, () => ({ status: 'ok' }));
+  app.get(API_ROUTE.HEALTH, () => ({ status: HEALTH_STATUS.OK }));
   const catalog = createCatalog(s3, app.log);
   serveCatalog(app, catalog);
   serveTiles(app, catalog, createTiles(s3));
