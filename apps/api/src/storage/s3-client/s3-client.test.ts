@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { startStorage } from '../fake-storage/fake-storage.ts';
 import { StorageError } from '../storage-error.ts';
+import type { S3 } from '../storage.types.ts';
 import { busy, text } from './s3-client.test-helpers.ts';
 import { createS3 } from './s3-client.ts';
 
@@ -60,18 +61,6 @@ describe('read', () => {
     expect(requests).toHaveLength(3);
   });
 
-  it('gives up at the time limit', async () => {
-    const limit = new AbortController();
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
-    onTestFinished(() => timeout.mockRestore());
-    const { s3, answers } = await startStorage();
-    answers.push(() => limit.abort());
-    await expect(s3.read('A/file')).rejects.toThrow(
-      new StorageError('A/file: no answer within 5000 ms'),
-    );
-    expect(timeout).toHaveBeenCalledWith(5000);
-  });
-
   it('sends identical requests only once', async () => {
     const { s3, requests } = await startStorage({ 'A/file': 'abcdef' });
     const results = await Promise.all([s3.read('A/file'), s3.read('A/file')]);
@@ -119,6 +108,19 @@ describe('read', () => {
     expect(error).toEqual(new StorageError('A/file: SignatureDoesNotMatch 403'));
     expect(Object.keys(error as StorageError)).toEqual([]);
   });
+});
+
+it.each([
+  ['A/file', (s3: S3) => s3.read('A/file')],
+  ['list A/', (s3: S3) => s3.folders('A/')],
+])('gives up at the time limit: %s', async (what, ask) => {
+  const limit = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(limit.signal);
+  onTestFinished(() => timeout.mockRestore());
+  const { s3, answers } = await startStorage();
+  answers.push(() => limit.abort());
+  await expect(ask(s3)).rejects.toThrow(new StorageError(`${what}: no answer within 5000 ms`));
+  expect(timeout).toHaveBeenCalledWith(5000);
 });
 
 describe('settings', () => {

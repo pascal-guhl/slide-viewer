@@ -1,8 +1,8 @@
 import { once } from 'node:events';
 import { connect, type AddressInfo, type Socket } from 'node:net';
 import { expect, it, vi } from 'vitest';
-import { buildApp } from './app.ts';
 import { EMPTY_STORAGE } from '../storage/fake-storage/fake-storage.constants.ts';
+import { buildApp } from './app.ts';
 
 it('GET /healthz answers 200 with status ok', async () => {
   const response = await buildApp({ s3: EMPTY_STORAGE }).inject({ method: 'GET', url: '/healthz' });
