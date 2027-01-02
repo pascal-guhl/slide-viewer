@@ -74,6 +74,10 @@ export default defineConfig(
     },
   },
   {
+    files: ['tools/**/*.mjs'],
+    rules: { 'no-restricted-syntax': ['error', COMPARED_STRING, FUNCTION] },
+  },
+  {
     files: ['**/*.ts'],
     extends: [
       js.configs.recommended,
