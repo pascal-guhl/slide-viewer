@@ -31,9 +31,9 @@ signs all S3 requests. Code, comments and docs are in English.
 - Give a topic its folder from the start, so that nothing has to move later. Files and functions
   come when something needs them.
 - What several topics need lies one folder higher, what two workspaces need in a package.
-- What the browser or the E2E tests read too comes from api-contract: addresses, status codes, the
-  health status. The test of the package spells all of it out, so that a change by accident shows
-  up.
+- What the API tells the outside comes from api-contract: addresses, status codes, the health
+  status, the type of a slide. The test of the package spells it out, so that a change by accident
+  shows up.
 - A configuration such as playwright.config.ts keeps its own values. main.ts is code.
 
 ## Commands
@@ -73,8 +73,8 @@ signs all S3 requests. Code, comments and docs are in English.
   ```
 
 - Our own values have a name in the .constants.ts file of their folder: states, headers, settings,
-  file names, limits, delays. An error message stays where it is thrown. Names that a library, Node
-  or HTTP gives, such as the option `logger`, are used as they are.
+  file names, limits, delays. An error message stays where it is thrown, unless two places need it.
+  Names that a library, Node or HTTP gives, such as the option `logger`, are used as they are.
 - Few files know a library, the others get plain values and functions. So a change in the library
   ends there. Angular and NgRx are the exception, because the web app is built with them.
 - Write declarative code: map, filter, flatMap, find and early returns. `let` holds only state over
