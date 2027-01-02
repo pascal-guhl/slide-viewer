@@ -1,9 +1,8 @@
 import { GetObjectCommand, NoSuchKey, paginateListObjectsV2, S3Client } from '@aws-sdk/client-s3';
-import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import { mergeRequests } from '../merge-requests/merge-requests.ts';
 import { StorageError } from '../storage-error.ts';
 import type { S3 } from '../storage.types.ts';
-import { MAX_CONNECTIONS, TIME_LIMIT_MS } from './s3-client.constants.ts';
+import { MAX_CONNECTIONS, PARTIAL_CONTENT, TIME_LIMIT_MS } from './s3-client.constants.ts';
 import type { Environment } from './s3-client.types.ts';
 import { readSettings } from './s3-settings.ts';
 
@@ -52,7 +51,7 @@ export const createS3 = (environment: Environment): S3 => {
     try {
       const { $metadata, Body } = await client.send(new GetObjectCommand(file), { abortSignal });
       // Otherwise the whole file is on its way, with all tiles and focus levels of the page.
-      if (rangeHeader && $metadata.httpStatusCode !== HTTP_STATUS.PARTIAL_CONTENT) {
+      if (rangeHeader && $metadata.httpStatusCode !== PARTIAL_CONTENT) {
         throw new StorageError(`${path}: the whole file instead of a part`);
       }
       return await Body?.transformToByteArray();

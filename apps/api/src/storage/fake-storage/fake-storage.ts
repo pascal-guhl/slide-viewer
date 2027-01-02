@@ -1,10 +1,9 @@
 import { once } from 'node:events';
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import { onTestFinished } from 'vitest';
 import { createS3 } from '../s3-client/s3-client.ts';
-import { ANY_HOST, BUCKET, PREFIX } from './fake-storage.constants.ts';
+import { ANY_HOST, BUCKET, PREFIX, S3_STATUS } from './fake-storage.constants.ts';
 import type { Files } from './fake-storage.types.ts';
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
@@ -36,11 +35,11 @@ export const startStorage = async (files: Files = {}) => {
     const [, first, last] = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? '') ?? [];
     if (searchParams.has('list-type')) response.end(listPage(searchParams));
     else if (file === undefined) {
-      response.writeHead(HTTP_STATUS.NOT_FOUND).end('<Error><Code>NoSuchKey</Code></Error>');
+      response.writeHead(S3_STATUS.NOT_FOUND).end('<Error><Code>NoSuchKey</Code></Error>');
     } else if (first === undefined) response.end(file);
     else {
       const part = Buffer.from(file).subarray(Number(first), Number(last) + 1);
-      response.writeHead(HTTP_STATUS.PARTIAL_CONTENT).end(part);
+      response.writeHead(S3_STATUS.PARTIAL_CONTENT).end(part);
     }
   };
 
