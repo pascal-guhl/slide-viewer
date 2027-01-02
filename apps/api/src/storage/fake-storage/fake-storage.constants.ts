@@ -17,7 +17,12 @@ export const ANY_HOST = 'http://storage';
 /** What a request for a list has in its address. */
 export const QUERY = { LIST: 'list-type', PREFIX: 'prefix', PAGE: 'continuation-token' } as const;
 /** What S3 answers. Spelled out like in a test, so that a wrong number in the client shows up. */
-export const S3_STATUS = { PARTIAL_CONTENT: 206, NOT_FOUND: 404 } as const;
+export const S3_STATUS = {
+  PARTIAL_CONTENT: 206,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  UNAVAILABLE: 503,
+} as const;
 
 /** For tests that need no slides. */
 export const EMPTY_STORAGE: S3 = {

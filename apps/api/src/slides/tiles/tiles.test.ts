@@ -1,6 +1,8 @@
 import { once } from 'node:events';
 import { API_ROUTE, tilePath } from '@slide-viewer/api-contract';
 import { describe, expect, it, vi } from 'vitest';
+import { HOST } from '../../storage/fake-storage/fake-storage.constants.ts';
+import { refuseKey } from '../../storage/fake-storage/fake-storage.ts';
 import { startApi, tileAddress } from '../slides.test-helpers.ts';
 import { PAW } from './tiles.test-data.ts';
 
@@ -73,7 +75,7 @@ describe(`GET ${API_ROUTE.TILE}`, () => {
     await getSlides();
     const closed = vi.fn();
     answers.push((_, response) => response.on('close', closed));
-    const address = await app.listen({ port: 0, host: '127.0.0.1' });
+    const address = await app.listen({ port: 0, host: HOST });
     const cancel = new AbortController();
     const response = fetch(address + tileAddress('9/0/0'), { signal: cancel.signal });
     await once(server, 'request');
@@ -87,12 +89,7 @@ describe(`GET ${API_ROUTE.TILE}`, () => {
   it('answers 503 and logs the reason without the key if the storage fails', async () => {
     const { getSlides, getTile, answers, log } = await startApi(PAW);
     await getSlides();
-    answers.push((request, response) => {
-      const { authorization = '' } = request.headers;
-      response.writeHead(403).end(`<Error><Code>SignatureDoesNotMatch</Code>
-        <Message>${authorization}</Message>
-        <AWSAccessKeyId>invented-key-id</AWSAccessKeyId></Error>`);
-    });
+    answers.push(refuseKey);
     const response = await getTile('9/0/0');
     expect(response.statusCode).toBe(503);
     expect(log).toEqual([expect.stringContaining('Paw/r1/z9/0/0.idx: SignatureDoesNotMatch 403')]);

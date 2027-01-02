@@ -1,5 +1,10 @@
 import { once } from 'node:events';
-import { createServer, type RequestListener } from 'node:http';
+import {
+  createServer,
+  type IncomingMessage,
+  type RequestListener,
+  type ServerResponse,
+} from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { onTestFinished } from 'vitest';
 import { createS3 } from '../s3-client/s3-client.ts';
@@ -13,6 +18,18 @@ import {
   SETTINGS,
 } from './fake-storage.constants.ts';
 import type { Files } from './fake-storage.types.ts';
+
+/** A special answer: the storage has too much to do. The SDK asks again. */
+export function busy(_: IncomingMessage, response: ServerResponse): void {
+  response.writeHead(S3_STATUS.UNAVAILABLE).end('<Error><Code>ServiceUnavailable</Code></Error>');
+}
+
+/** A special answer: the storage refuses the key. Like S3, it repeats the key ID and the signature. */
+export function refuseKey({ headers }: IncomingMessage, response: ServerResponse): void {
+  response.writeHead(S3_STATUS.FORBIDDEN).end(`<Error><Code>SignatureDoesNotMatch</Code>
+    <Message>${headers.authorization}</Message>
+    <AWSAccessKeyId>${SETTINGS.S3_ACCESS_KEY_ID}</AWSAccessKeyId></Error>`);
+}
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
 export async function startStorage(files: Files = {}) {

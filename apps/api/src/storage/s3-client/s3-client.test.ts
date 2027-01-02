@@ -4,10 +4,10 @@ import type { IncomingMessage, RequestListener } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { startStorage } from '../fake-storage/fake-storage.ts';
+import { busy, refuseKey, startStorage } from '../fake-storage/fake-storage.ts';
 import { StorageError } from '../storage-error.ts';
 import type { S3 } from '../storage.types.ts';
-import { busy, text } from './s3-client.test-helpers.ts';
+import { text } from './s3-client.test-helpers.ts';
 import { createS3 } from './s3-client.ts';
 
 describe('folders', () => {
@@ -99,11 +99,7 @@ describe('read', () => {
 
   it('keeps the key and the signature out of its errors', async () => {
     const { s3, answers } = await startStorage();
-    answers.push(({ headers }, response) => {
-      response.writeHead(403).end(`<Error><Code>SignatureDoesNotMatch</Code>
-        <Message>${headers.authorization}</Message>
-        <AWSAccessKeyId>invented-key-id</AWSAccessKeyId></Error>`);
-    });
+    answers.push(refuseKey);
     const error: unknown = await s3.read('A/file').catch((reason: unknown) => reason);
     expect(error).toEqual(new StorageError('A/file: SignatureDoesNotMatch 403'));
     expect(Object.keys(error as StorageError)).toEqual([]);
