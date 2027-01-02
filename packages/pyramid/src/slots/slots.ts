@@ -1,25 +1,16 @@
-import { levelSize, maxLevel } from '../levels/levels.ts';
+import { hasTile, isWithin, levelSize } from '../levels/levels.ts';
 import type { SlideGeometry } from '../levels/levels.types.ts';
 import { ABSENT, WORD_BYTES } from './slots.constants.ts';
 import type { ByteRange, Page } from './slots.types.ts';
-
-const isWithin = (position: number, count: number): boolean =>
-  Number.isInteger(position) && position >= 0 && position < count;
 
 /**
  * The page of a tile. Pages at the right and bottom edge have fewer columns and rows.
  * Throws if the slide has no such tile, because its slot could belong to another one.
  */
 export const pageOf = (slide: SlideGeometry, z: number, x: number, y: number): Page => {
+  if (!hasTile(slide, z, x, y)) throw new RangeError(`There is no tile ${z}/${x}/${y}`);
   const { pageTiles } = slide;
   const level = levelSize(slide, z);
-  if (
-    !isWithin(z, maxLevel(slide) + 1) ||
-    !isWithin(x, level.columns) ||
-    !isWithin(y, level.rows)
-  ) {
-    throw new RangeError(`There is no tile ${z}/${x}/${y}`);
-  }
   const px = Math.floor(x / pageTiles);
   const py = Math.floor(y / pageTiles);
   return {

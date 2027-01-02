@@ -20,6 +20,15 @@ export const levelSize = (slide: SlideGeometry, z: number): LevelSize => {
   };
 };
 
+export const isWithin = (position: number, count: number): boolean =>
+  Number.isInteger(position) && position >= 0 && position < count;
+
+/** Whether the level has this tile. Its file can still leave it out. */
+export const hasTile = (slide: SlideGeometry, z: number, x: number, y: number): boolean => {
+  const { columns, rows } = levelSize(slide, z);
+  return isWithin(z, maxLevel(slide) + 1) && isWithin(x, columns) && isWithin(y, rows);
+};
+
 /** The size of a tile in level pixels. Tiles at the right and bottom edge are smaller. */
 export const tileSize = (slide: SlideGeometry, z: number, x: number, y: number): Size => {
   const level = levelSize(slide, z);

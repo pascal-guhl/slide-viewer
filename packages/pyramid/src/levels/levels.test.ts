@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelForScale, levelSize, maxLevel, tileRect } from '../index.ts';
+import { hasTile, levelForScale, levelSize, maxLevel, tileRect } from '../index.ts';
 import { MALARIA, RATPAW } from '../slides.test-data.ts';
 
 it.each([
@@ -16,6 +16,18 @@ describe('levelSize', () => {
     { z: 10, width: 929, height: 508, columns: 4, rows: 2 },
   ])('RatPaw level $z has $width x $height pixels', ({ z, ...size }) => {
     expect(levelSize(RATPAW, z)).toEqual(size);
+  });
+});
+
+describe('hasTile', () => {
+  it.each([
+    { z: 10, x: 3, y: 1, has: true },
+    { z: 10, x: 4, y: 0, has: false },
+    { z: 10, x: 0, y: 2, has: false },
+    { z: 19, x: 0, y: 0, has: false },
+    { z: -1, x: 0, y: 0, has: false },
+  ])('RatPaw has tile $z/$x/$y: $has', ({ z, x, y, has }) => {
+    expect(hasTile(RATPAW, z, x, y)).toBe(has);
   });
 });
 

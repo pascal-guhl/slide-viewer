@@ -1,4 +1,11 @@
-export { levelForScale, levelSize, maxLevel, tileRect, tileSize } from './levels/levels.ts';
+export {
+  hasTile,
+  levelForScale,
+  levelSize,
+  maxLevel,
+  tileRect,
+  tileSize,
+} from './levels/levels.ts';
 export type { SlideGeometry, TileRect } from './levels/levels.types.ts';
 export { byteRange, pageOf, slotOf } from './slots/slots.ts';
 export type { ByteRange } from './slots/slots.types.ts';
