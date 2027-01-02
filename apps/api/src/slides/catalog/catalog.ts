@@ -1,11 +1,11 @@
 import type { Slide } from '@slide-viewer/api-contract';
-import type { FastifyBaseLogger } from 'fastify';
 import type { S3 } from '../../storage/storage.types.ts';
 import { MANIFEST_FILE } from './catalog.constants.ts';
 import type { Catalog, Manifest } from './catalog.types.ts';
 import { toSlide } from './manifest.ts';
 
-export const createCatalog = (s3: S3, log: FastifyBaseLogger): Catalog => {
+/** `warn` gets a message for every slide that the list leaves out. */
+export const createCatalog = (s3: S3, warn: (message: string) => void): Catalog => {
   let known: readonly Slide[] | undefined;
   let loading: Promise<readonly Slide[]> | undefined;
 
@@ -16,7 +16,7 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger): Catalog => {
     try {
       return toSlide(id, revision, JSON.parse(new TextDecoder().decode(file)) as Manifest);
     } catch (error) {
-      log.warn(`Skipped ${path}: ${(error as Error).message}`);
+      warn(`Skipped ${path}: ${(error as Error).message}`);
       return undefined;
     }
   };
