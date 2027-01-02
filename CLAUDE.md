@@ -31,8 +31,9 @@ signs all S3 requests. Code, comments and docs are in English.
 - Give a topic its folder from the start, so that nothing has to move later. Files and functions
   come when something needs them.
 - What several topics need lies one folder higher, what two workspaces need in a package.
-- Addresses and status codes come from api-contract. Only the tests of the API spell addresses out,
-  so that they fail if one changes by accident.
+- What the browser or the E2E tests read too comes from api-contract: addresses, status codes, the
+  health status. The test of the package spells all of it out, so that a change by accident shows
+  up.
 - A configuration such as playwright.config.ts keeps its own values. main.ts is code.
 
 ## Commands
@@ -50,6 +51,9 @@ signs all S3 requests. Code, comments and docs are in English.
 - A result has a test count. "Green" without a number is not a result.
 - A failing test gets its cause fixed and stays enabled.
 - Test behaviour at the lowest layer that can catch the bug. No snapshots.
+- What a test only uses comes from one place: addresses, made-up data with defaults, helpers that
+  start something. What it expects is spelled out in the test. Taken from the code, it would only
+  compare the code with itself.
 - Unit tests are `*.test.ts` beside the code and import from vitest. `*.spec.ts` belongs to
   Playwright, so replace the one that `ng generate` creates.
 - TypeScript stays at 6.0.x. Angular 22.3 does not accept 7.
@@ -59,6 +63,8 @@ signs all S3 requests. Code, comments and docs are in English.
 ## TypeScript
 - strict, no any, `type` instead of `interface`, readonly data.
 - Names are spelled out: `rows`, not `r`. Only the tile coordinates z, x, y, px and py stay short.
+- A function that stands directly in a file is a `function name()`. Inside another function, a short
+  arrow function is fine.
 - A fixed set of values is an `as const` object with a derived type. `enum` does not compile here.
 
   ```ts
@@ -66,9 +72,11 @@ signs all S3 requests. Code, comments and docs are in English.
   export type LoadStatus = (typeof LOAD_STATUS)[keyof typeof LOAD_STATUS];
   ```
 
-- No hard-coded strings in logic: a string that code compares or needs twice is a named constant
-  in the folder that owns it. So are limits, delays and other tuning numbers. Tests may spell out
-  numbers and compare strings.
+- Our own values have a name in the .constants.ts file of their folder: states, headers, settings,
+  file names, limits, delays. An error message stays where it is thrown. Names that a library, Node
+  or HTTP gives, such as the option `logger`, are used as they are.
+- Few files know a library, the others get plain values and functions. So a change in the library
+  ends there. Angular and NgRx are the exception, because the web app is built with them.
 - Write declarative code: map, filter, flatMap, find and early returns. `let` holds only state over
   time, such as a cache. A loop gives its reason in an ESLint comment.
 - Throw a failure and let one place answer it. An expected case, such as an unknown slide, is
