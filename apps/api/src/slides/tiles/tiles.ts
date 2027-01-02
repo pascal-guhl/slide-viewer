@@ -6,11 +6,13 @@ import type { PageIndex, ReadTile } from './tiles.types.ts';
 const readIndex = (slide: Slide, tiles: number, file: Uint8Array): PageIndex => {
   const levels = slide.focusLevelsUm.length;
   const nominal = slide.focusLevelsUm.indexOf(0);
-  // The focus levels of a tile lie next to each other.
-  const slots = Array.from({ length: tiles }, (_, tile) => tile * levels + nominal);
-  const ranges = slots.map((slot) => byteRange(file, slot));
-  const broken = ranges.findIndex((range) => range && range.length <= 0);
-  if (broken >= 0) throw new RangeError(`Broken index: tile ${broken} has no length`);
+  const ranges = Array.from({ length: tiles }, (_, tile) => {
+    // The focus levels of a tile lie next to each other.
+    const range = byteRange(file, tile * levels + nominal);
+    if (range && range.length <= 0)
+      throw new RangeError(`Broken index: tile ${tile} has no length`);
+    return range;
+  });
   return Uint32Array.from(ranges.flatMap((range) => [range?.start ?? 0, range?.length ?? 0]));
 };
 

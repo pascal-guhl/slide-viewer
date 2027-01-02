@@ -12,6 +12,6 @@ export type Manifest = SlideGeometry & {
 export type Catalog = {
   /** Asks the storage every time, so a new slide shows up without a restart. */
   readonly list: () => Promise<readonly Slide[]>;
-  /** Looks in the last list. Only the first call asks the storage. */
+  /** Looks in the last list and asks the storage only if there is none yet. */
   readonly find: (id: string, revision: string) => Promise<Slide | undefined>;
 };
