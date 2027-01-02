@@ -12,6 +12,10 @@ selectors and report back with actions. Both packages are open to every folder.
 | slide-list, viewer | one page each: layout, input, canvas | every folder but the other page |
 | shared/ui | buttons, messages, placeholder | no other folder |
 
+Inside these folders, "Files and folders" in the root CLAUDE.md applies. So each part of the state
+has its own: state/camera holds camera.actions.ts, camera.reducer.ts and camera.selectors.ts with
+their types, constants and tests.
+
 ## State
 - NgRx Store is the only source for catalog, selection, camera, viewport, tile status, errors.
 - State and actions survive JSON.parse(JSON.stringify(x)) unchanged. No Map, Set, Date, Error,
@@ -22,7 +26,12 @@ selectors and report back with actions. Both packages are open to every folder.
 - Every evicted texture is reported back to the store.
 
 ## Components
-- A page is smart: it reads with selectSignal, dispatches actions and passes values down as inputs.
+- A page is smart: it binds the state to fields, dispatches actions and passes values down as inputs.
+
+  ```ts
+  readonly slides = this.store.selectSignal(selectSlides);
+  ```
+
 - A component in a ui folder is dumb: input() in, output() out, no Store, loader or renderer.
   shared/ui serves both pages, slide-list/ui and viewer/ui one page each.
 - A button is the native element with an attribute, `button[app-button]`. A wrapper element would

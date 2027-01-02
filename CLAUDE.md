@@ -16,6 +16,25 @@ signs all S3 requests. Code, comments and docs are in English.
 - architecture/slide-viewer.c4 shows how the parts connect. If a change departs from it, say so in
   your summary.
 
+## Files and folders
+- A folder is one topic and holds everything about it, under these names:
+
+  | File | Holds |
+  |---|---|
+  | name.ts | the code |
+  | name.types.ts | its types |
+  | name.constants.ts | its fixed values, and every type derived from one of them |
+  | name.test.ts | the cases: tables for it.each and values that one test needs |
+  | name.test-data.ts | data for tests and small functions that build it |
+  | name.test-helpers.ts | functions that start or read something for tests |
+
+- Give a topic its folder from the start, so that nothing has to move later. Files and functions
+  come when something needs them.
+- What several topics need lies one folder higher, what two workspaces need in a package.
+- Addresses and status codes come from api-contract. Only the tests of the API spell addresses out,
+  so that they fail if one changes by accident.
+- A configuration such as playwright.config.ts keeps its own values. main.ts is code.
+
 ## Commands
 - `npm run dev`: web app and API together. Ports come from WEB_PORT (4200) and API_PORT (3000).
 - `npm run check`: format, lint, types, unit tests and the LikeC4 model. The pre-commit hook
@@ -34,7 +53,7 @@ signs all S3 requests. Code, comments and docs are in English.
 - Unit tests are `*.test.ts` beside the code and import from vitest. `*.spec.ts` belongs to
   Playwright, so replace the one that `ng generate` creates.
 - TypeScript stays at 6.0.x. Angular 22.3 does not accept 7.
-- packages/pyramid, the store model, tile.wgsl and s3-client.ts are the core. Name every
+- packages/pyramid, the store model, tile.wgsl and storage/s3-client are the core. Name every
   change to them in your summary, with the reason and the test that covers it.
 
 ## TypeScript
@@ -48,8 +67,12 @@ signs all S3 requests. Code, comments and docs are in English.
   ```
 
 - No hard-coded strings in logic: a string that code compares or needs twice is a named constant
-  in the folder that owns it. So are limits, delays and other tuning numbers. ESLint checks
-  numbers and compared strings, except in tests.
+  in the folder that owns it. So are limits, delays and other tuning numbers. Tests may spell out
+  numbers and compare strings.
+- Write declarative code: map, filter, flatMap, find and early returns. `let` holds only state over
+  time, such as a cache. A loop gives its reason in an ESLint comment.
+- Throw an error and let one place answer it. try/catch is for code that knows better what to do,
+  such as skipping one broken slide.json.
 - Fixed UI text stays in the template. There is one language and no translation layer.
 
 ## Secrets
