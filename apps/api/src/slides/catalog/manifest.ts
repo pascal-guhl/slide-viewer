@@ -1,4 +1,5 @@
 import type { Slide } from '@slide-viewer/api-contract';
+import { NOMINAL_FOCUS_UM } from '../slides.constants.ts';
 import { SUPPORTED } from './catalog.constants.ts';
 import type { Manifest } from './catalog.types.ts';
 
@@ -14,7 +15,9 @@ export const toSlide = (id: string, revision: string, manifest: Manifest): Slide
   const needed = { ...fields, magnification, immersionType };
   const missing = Object.entries(needed).find(([, value]) => !value);
   if (missing) throw new Error(`${missing[0]} is missing`);
-  if (!focusLevelsUm.includes(0)) throw new Error('focusLevelsUm has no nominal level');
+  if (!focusLevelsUm.includes(NOMINAL_FOCUS_UM)) {
+    throw new Error('focusLevelsUm has no nominal level');
+  }
   const objective = { magnification, immersion: immersionType };
   return { id, name: id, revision, ...fields, objective };
 };

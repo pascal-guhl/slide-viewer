@@ -1,6 +1,7 @@
 import type { Slide } from '@slide-viewer/api-contract';
 import type { FastifyBaseLogger } from 'fastify';
 import type { S3 } from '../../storage/storage.types.ts';
+import { MANIFEST_FILE } from './catalog.constants.ts';
 import type { Catalog, Manifest } from './catalog.types.ts';
 import { toSlide } from './manifest.ts';
 
@@ -9,7 +10,7 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger): Catalog => {
   let loading: Promise<readonly Slide[]> | undefined;
 
   const readSlide = async (id: string, revision: string): Promise<Slide | undefined> => {
-    const path = `${id}/${revision}/slide.json`;
+    const path = `${id}/${revision}/${MANIFEST_FILE}`;
     const file = await s3.read(path);
     if (!file) return undefined;
     try {

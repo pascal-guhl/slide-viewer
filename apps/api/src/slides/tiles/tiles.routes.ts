@@ -1,5 +1,5 @@
 import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
-import { hasTile } from '@slide-viewer/pyramid';
+import { hasTile, noSuchTile } from '@slide-viewer/pyramid';
 import type { FastifyInstance } from 'fastify';
 import type { Catalog } from '../catalog/catalog.types.ts';
 import { CACHE_FOREVER, TILE_PARAMS, TILE_TYPE } from './tiles.constants.ts';
@@ -18,12 +18,10 @@ export const serveTiles = (app: FastifyInstance, catalog: Catalog, readTile: Rea
           .send(new Error(`There is no slide ${id}/${revision}`));
       }
       if (!hasTile(slide, z, x, y)) {
-        return reply
-          .code(HTTP_STATUS.BAD_REQUEST)
-          .send(new Error(`There is no tile ${z}/${x}/${y}`));
+        return reply.code(HTTP_STATUS.BAD_REQUEST).send(noSuchTile(z, x, y));
       }
       const tile = await readTile(slide, { z, x, y }, signal);
-      reply.header('Cache-Control', CACHE_FOREVER);
+      reply.headers(CACHE_FOREVER);
       return tile ? reply.type(TILE_TYPE).send(tile) : reply.code(HTTP_STATUS.NO_CONTENT).send();
     },
   );

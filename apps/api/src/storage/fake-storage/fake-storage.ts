@@ -3,7 +3,15 @@ import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { onTestFinished } from 'vitest';
 import { createS3 } from '../s3-client/s3-client.ts';
-import { ANY_HOST, BUCKET, PREFIX, S3_STATUS } from './fake-storage.constants.ts';
+import {
+  ANY_HOST,
+  BUCKET,
+  HOST,
+  PREFIX,
+  QUERY,
+  S3_STATUS,
+  SETTINGS,
+} from './fake-storage.constants.ts';
 import type { Files } from './fake-storage.types.ts';
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
@@ -14,12 +22,12 @@ export const startStorage = async (files: Files = {}) => {
   const answers: (RequestListener | undefined)[] = [];
 
   const listPage = (query: URLSearchParams): string => {
-    const prefix = query.get('prefix') ?? '';
+    const prefix = query.get(QUERY.PREFIX) ?? '';
     const inside = Object.keys(files)
       .filter((path) => `${PREFIX}${path}`.startsWith(prefix))
       .map((path) => `${PREFIX}${path}`.slice(prefix.length));
     const folders = [...new Set(inside.map((path) => path.replace(/\/.*/, '/')))];
-    const page = Number(query.get('continuation-token') ?? 0);
+    const page = Number(query.get(QUERY.PAGE) ?? 0);
     const folder = folders[page];
     const more = page + 1 < folders.length;
     return `<ListBucketResult>
@@ -33,7 +41,7 @@ export const startStorage = async (files: Files = {}) => {
     const { pathname, searchParams } = new URL(request.url ?? '', ANY_HOST);
     const file = files[pathname.slice(`/${BUCKET}/${PREFIX}`.length)];
     const [, first, last] = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? '') ?? [];
-    if (searchParams.has('list-type')) response.end(listPage(searchParams));
+    if (searchParams.has(QUERY.LIST)) response.end(listPage(searchParams));
     else if (file === undefined) {
       response.writeHead(S3_STATUS.NOT_FOUND).end('<Error><Code>NoSuchKey</Code></Error>');
     } else if (first === undefined) response.end(file);
@@ -45,23 +53,17 @@ export const startStorage = async (files: Files = {}) => {
 
   const server = createServer((request, response) => {
     const { pathname, searchParams } = new URL(request.url ?? '', ANY_HOST);
-    const path = searchParams.get('prefix') ?? pathname.slice(`/${BUCKET}/`.length);
+    const path = searchParams.get(QUERY.PREFIX) ?? pathname.slice(`/${BUCKET}/`.length);
     requests.push([path.slice(PREFIX.length), request.headers.range].join(' ').trim());
     (answers.shift() ?? answer)(request, response);
   });
-  await once(server.listen(0, '127.0.0.1'), 'listening');
+  await once(server.listen(0, HOST), 'listening');
   onTestFinished(() => {
     server.close();
     server.closeAllConnections();
   });
 
-  const environment = {
-    S3_ENDPOINT: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-    S3_REGION: 'test',
-    S3_BUCKET: BUCKET,
-    S3_PREFIX: PREFIX,
-    S3_ACCESS_KEY_ID: 'invented-key-id',
-    S3_SECRET_ACCESS_KEY: 'invented-secret',
-  };
+  const { port } = server.address() as AddressInfo;
+  const environment = { ...SETTINGS, S3_ENDPOINT: `http://${HOST}:${port}` };
   return { s3: createS3(environment), environment, requests, answers, server };
 };

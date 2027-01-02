@@ -2,7 +2,13 @@ import { GetObjectCommand, NoSuchKey, paginateListObjectsV2, S3Client } from '@a
 import { mergeRequests } from '../merge-requests/merge-requests.ts';
 import { StorageError } from '../storage-error.ts';
 import type { S3 } from '../storage.types.ts';
-import { MAX_CONNECTIONS, PARTIAL_CONTENT, TIME_LIMIT_MS } from './s3-client.constants.ts';
+import {
+  CHECKSUMS,
+  DELIMITER,
+  MAX_CONNECTIONS,
+  PARTIAL_CONTENT,
+  TIME_LIMIT_MS,
+} from './s3-client.constants.ts';
 import type { Environment } from './s3-client.types.ts';
 import { readSettings } from './s3-settings.ts';
 
@@ -38,9 +44,8 @@ export const createS3 = (environment: Environment): S3 => {
     endpoint,
     region,
     credentials,
-    // The storage is not from AWS and does not know the newer checksums.
-    requestChecksumCalculation: 'WHEN_REQUIRED',
-    responseChecksumValidation: 'WHEN_REQUIRED',
+    requestChecksumCalculation: CHECKSUMS,
+    responseChecksumValidation: CHECKSUMS,
     // Further requests wait for a free connection.
     requestHandler: { httpAgent: agent, httpsAgent: agent },
   });
@@ -64,7 +69,7 @@ export const createS3 = (environment: Environment): S3 => {
   return {
     folders: (path) =>
       limited(`list ${path}`, async (abortSignal) => {
-        const query = { Bucket: bucket, Prefix: prefix + path, Delimiter: '/' };
+        const query = { Bucket: bucket, Prefix: prefix + path, Delimiter: DELIMITER };
         const pages = await Array.fromAsync(
           paginateListObjectsV2({ client }, query, { abortSignal }),
         );
