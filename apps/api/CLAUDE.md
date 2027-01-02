@@ -11,7 +11,7 @@
 - A .routes.ts file has HTTP, checks and status codes, so it answers 404 and 400. The file beside it
   has the slide format.
 - Only app.ts and the .routes.ts files know Fastify, only s3-client.ts knows the AWS SDK. So
-  buildApp() takes where the log goes, and createCatalog() a function for its warnings.
+  createCatalog() takes a function for its warnings, not the logger.
 - A failure of the storage is a StorageError and becomes a 503. Anything unexpected is a 500.
 - Only s3-settings.ts reads the key, only s3-client.ts uses it: secret file first
   (S3_ACCESS_KEY_ID_FILE, S3_SECRET_ACCESS_KEY_FILE), then the environment variable without _FILE,

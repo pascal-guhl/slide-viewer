@@ -11,7 +11,7 @@ import type { AppOptions } from './app.types.ts';
 
 export function buildApp({ s3, siteRoot, log }: AppOptions): FastifyInstance {
   const app = Fastify({
-    logger: log ? { level: LOG_LEVEL, stream: log } : false,
+    logger: { level: LOG_LEVEL, ...(log && { stream: log }) },
     // The default answers 503 while closing. That would cost requests whenever a new version starts.
     return503OnClosing: false,
   });

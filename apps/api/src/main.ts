@@ -6,7 +6,7 @@ const { env } = process;
 const port = Number(env[SETTING.API_PORT] ?? env[SETTING.PORT] ?? DEFAULT_PORT);
 const host = env[SETTING.API_HOST] ?? DEFAULT_HOST;
 
-const app = buildApp({ s3: createS3(env), siteRoot: env[SETTING.SITE_ROOT], log: process.stdout });
+const app = buildApp({ s3: createS3(env), siteRoot: env[SETTING.SITE_ROOT] });
 // Docker stops a container with SIGTERM and kills it after ten seconds.
 process.once('SIGTERM', () => void app.close());
 console.log(`API listening on ${await app.listen({ port, host })}`);
