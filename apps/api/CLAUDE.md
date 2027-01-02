@@ -2,12 +2,14 @@
 
 | Folder in src | Owns | May import |
 |---|---|---|
-| app | buildApp(): puts the parts together and is the one place that answers errors | every folder |
+| app | buildApp(): puts the parts together and is the one place that answers failures | every folder |
 | slides | the slide format: catalog for slide.json, tiles for the index files, each with its route | types of storage |
 | storage | the S3 client, its key and limits, and fake-storage, which takes its place in tests | no other folder |
 | site | the built web app and the architecture site, only in production | no other folder |
 
-- A file with routes has HTTP, checks and status codes, the file beside it the slide format.
+- Tests and their helpers may import every folder.
+- A file with routes has HTTP, checks and status codes, so it answers 404 and 400. The file beside it
+  has the slide format.
 - A failure of the storage is a StorageError and becomes a 503. Anything unexpected is a 500.
 - Only s3-settings.ts reads the key, only s3-client.ts uses it: secret file first
   (S3_ACCESS_KEY_ID_FILE, S3_SECRET_ACCESS_KEY_FILE), then the environment variable without _FILE,

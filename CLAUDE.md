@@ -71,8 +71,9 @@ signs all S3 requests. Code, comments and docs are in English.
   numbers and compare strings.
 - Write declarative code: map, filter, flatMap, find and early returns. `let` holds only state over
   time, such as a cache. A loop gives its reason in an ESLint comment.
-- Throw an error and let one place answer it. try/catch is for code that knows better what to do,
-  such as skipping one broken slide.json.
+- Throw a failure and let one place answer it. An expected case, such as an unknown slide, is
+  answered where it is found. try/catch is for code that knows better what to do, such as skipping
+  one broken slide.json.
 - Fixed UI text stays in the template. There is one language and no translation layer.
 
 ## Secrets

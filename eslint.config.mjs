@@ -31,6 +31,7 @@ const LOOP = {
     ':matches(ForStatement, ForInStatement, ForOfStatement, WhileStatement, DoWhileStatement)',
   message: 'Describe the result with map, filter, flatMap or find. Otherwise give the reason.',
 };
+const TAKE_AS_PARAMETER = 'Take it as a parameter. buildApp puts the parts together.';
 
 export default defineConfig(
   globalIgnores(['**/dist/', '**/.angular/', '**/playwright-report/', '**/test-results/']),
@@ -102,7 +103,7 @@ export default defineConfig(
     },
   },
   {
-    // The topics of the API only know each other's types. buildApp hands each one what it needs.
+    // The table in apps/api/CLAUDE.md: of the other topics, only the types of storage are open.
     files: ['apps/api/src/{site,slides,storage}/**/*.ts'],
     ignores: ['**/*.{test,test-helpers}.ts'],
     rules: {
@@ -110,11 +111,8 @@ export default defineConfig(
         'error',
         {
           patterns: [
-            {
-              group: ['**/app/**', '**/site/**', '**/slides/**', '**/storage/**'],
-              allowTypeImports: true,
-              message: 'Take it as a parameter. buildApp puts the parts together.',
-            },
+            { group: ['**/app/**', '**/site/**', '**/slides/**'], message: TAKE_AS_PARAMETER },
+            { group: ['**/storage/**'], allowTypeImports: true, message: TAKE_AS_PARAMETER },
           ],
         },
       ],
