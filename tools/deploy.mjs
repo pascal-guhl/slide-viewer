@@ -1,7 +1,8 @@
 // Puts one commit of main online: npm run deploy, or npm run deploy -- <commit> for an older one.
 import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { API_ROUTE } from '@slide-viewer/api-contract';
+// By its path, so that a deploy needs no npm install.
+import { API_ROUTE } from '../packages/api-contract/src/index.ts';
 
 const SITE = 'https://playgroundp.de';
 const PAGES = [API_ROUTE.HEALTH, '/', '/architecture/', API_ROUTE.SLIDES];
