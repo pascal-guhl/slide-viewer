@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { byteRange, pageOf, slotOf, tileSize } from './index.ts';
-import { MALARIA, RATPAW } from './test-slides.ts';
-
-const ABSENT = 0xffffffff;
-
-/** The bytes of an index file: one offset per slot, then the extra word. */
-const indexFile = (...words: readonly number[]): Uint8Array => {
-  const view = new DataView(new ArrayBuffer(words.length * 4));
-  words.forEach((word, position) => {
-    view.setUint32(position * 4, word, true);
-  });
-  return new Uint8Array(view.buffer);
-};
+import { byteRange, pageOf, slotOf, tileSize } from '../index.ts';
+import { MALARIA, RATPAW } from '../slides.test-data.ts';
+import { ABSENT, indexFile } from './slots.test-data.ts';
 
 it.each([
   // The example from the slide format. It is the last tile of its page, so it keeps its slot even

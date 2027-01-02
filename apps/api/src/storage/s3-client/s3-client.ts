@@ -1,0 +1,87 @@
+import { GetObjectCommand, NoSuchKey, paginateListObjectsV2, S3Client } from '@aws-sdk/client-s3';
+import { mergeRequests } from '../merge-requests/merge-requests.ts';
+import { StorageError } from '../storage-error.ts';
+import type { S3 } from '../storage.types.ts';
+import {
+  CHECKSUMS,
+  DELIMITER,
+  MAX_CONNECTIONS,
+  PARTIAL_CONTENT,
+  TIME_LIMIT_MS,
+} from './s3-client.constants.ts';
+import type { Environment } from './s3-client.types.ts';
+import { readSettings } from './s3-settings.ts';
+
+/** Keeps only what is safe. The errors of the SDK can repeat the key ID and the signature. */
+function reasonOf(error: unknown): string {
+  const { name, code, $metadata } = error as Error & {
+    readonly code?: string;
+    readonly $metadata?: { readonly httpStatusCode?: number };
+  };
+  return [name, code, $metadata?.httpStatusCode].filter(Boolean).join(' ');
+}
+
+/** One limit for waiting, answering and the retries of the SDK together. */
+async function limited<Result>(
+  what: string,
+  action: (signal: AbortSignal) => Promise<Result>,
+  stop = new AbortController().signal,
+): Promise<Result> {
+  const limit = AbortSignal.timeout(TIME_LIMIT_MS);
+  try {
+    return await action(AbortSignal.any([stop, limit]));
+  } catch (error) {
+    if (error instanceof StorageError) throw error;
+    const reason = limit.aborted ? `no answer within ${TIME_LIMIT_MS} ms` : reasonOf(error);
+    throw new StorageError(`${what}: ${reason}`);
+  }
+}
+
+export function createS3(environment: Environment): S3 {
+  const { bucket, prefix, endpoint, region, credentials } = readSettings(environment);
+  const agent = { maxSockets: MAX_CONNECTIONS };
+  const client = new S3Client({
+    endpoint,
+    region,
+    credentials,
+    requestChecksumCalculation: CHECKSUMS,
+    responseChecksumValidation: CHECKSUMS,
+    // Further requests wait for a free connection.
+    requestHandler: { httpAgent: agent, httpsAgent: agent },
+  });
+  const merged = mergeRequests<Uint8Array | undefined>();
+
+  const get = async (path: string, rangeHeader: string | undefined, abortSignal: AbortSignal) => {
+    const file = { Bucket: bucket, Key: prefix + path, Range: rangeHeader };
+    try {
+      const { $metadata, Body } = await client.send(new GetObjectCommand(file), { abortSignal });
+      // Otherwise the whole file is on its way, with all tiles and focus levels of the page.
+      if (rangeHeader && $metadata.httpStatusCode !== PARTIAL_CONTENT) {
+        throw new StorageError(`${path}: the whole file instead of a part`);
+      }
+      return await Body?.transformToByteArray();
+    } catch (error) {
+      if (error instanceof NoSuchKey) return undefined;
+      throw error;
+    }
+  };
+
+  return {
+    folders: (path) =>
+      limited(`list ${path}`, async (abortSignal) => {
+        const query = { Bucket: bucket, Prefix: prefix + path, Delimiter: DELIMITER };
+        const pages = await Array.fromAsync(
+          paginateListObjectsV2({ client }, query, { abortSignal }),
+        );
+        return pages
+          .flatMap((page) => page.CommonPrefixes ?? [])
+          .map(({ Prefix = '' }) => Prefix.slice(query.Prefix.length, -1));
+      }),
+    read: (path, { range, signal = new AbortController().signal } = {}) => {
+      const rangeHeader = range && `bytes=${range.start}-${range.start + range.length - 1}`;
+      return merged(`${path} ${rangeHeader ?? ''}`, signal, (stop) =>
+        limited(path, (abortSignal) => get(path, rangeHeader, abortSignal), stop),
+      );
+    },
+  };
+}

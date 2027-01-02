@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": { "module": "nodenext" },
+  "compilerOptions": {
+    "module": "nodenext",
+    // Node 24 has Array.fromAsync, the types of ES2024 do not.
+    "lib": ["ES2024", "ESNext.Array"]
+  },
   "include": ["src"]
 }

@@ -6,12 +6,14 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../../.env src/main.ts",
     "build": "node build.mjs",
-    "test": "vitest run",
+    "test": "vitest run --exclude '**/*.contract.test.ts'",
+    "test:contract": "vitest run contract --reporter=verbose",
     "typecheck": "tsc"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
     "@fastify/static": "^11.0.0",
+    "@slide-viewer/api-contract": "*",
     "@slide-viewer/pyramid": "*",
     "fastify": "^5.12.10"
   },

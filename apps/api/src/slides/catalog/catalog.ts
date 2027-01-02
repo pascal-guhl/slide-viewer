@@ -1,0 +1,49 @@
+import type { Slide } from '@slide-viewer/api-contract';
+import type { S3 } from '../../storage/storage.types.ts';
+import { MANIFEST_FILE } from './catalog.constants.ts';
+import type { Catalog, Manifest } from './catalog.types.ts';
+import { toSlide } from './manifest.ts';
+
+/** `warn` gets a message for every slide that the list leaves out. */
+export function createCatalog(s3: S3, warn: (message: string) => void): Catalog {
+  let known: readonly Slide[] | undefined;
+  let loading: Promise<readonly Slide[]> | undefined;
+
+  const readSlide = async (id: string, revision: string): Promise<Slide | undefined> => {
+    const path = `${id}/${revision}/${MANIFEST_FILE}`;
+    const file = await s3.read(path);
+    if (!file) return undefined;
+    try {
+      return toSlide(id, revision, JSON.parse(new TextDecoder().decode(file)) as Manifest);
+    } catch (error) {
+      warn(`Skipped ${path}: ${(error as Error).message}`);
+      return undefined;
+    }
+  };
+
+  const load = async (): Promise<readonly Slide[]> => {
+    const ids = await s3.folders('');
+    const slides = await Promise.all(
+      ids.map(async (id) => {
+        const revisions = await s3.folders(`${id}/`);
+        return Promise.all(revisions.map((revision) => readSlide(id, revision)));
+      }),
+    );
+    known = slides.flat().filter((slide) => slide !== undefined);
+    return known;
+  };
+
+  const list = (): Promise<readonly Slide[]> => {
+    loading ??= load().finally(() => {
+      loading = undefined;
+    });
+    return loading;
+  };
+
+  const find = async (id: string, revision: string): Promise<Slide | undefined> => {
+    const slides = known ?? (await list());
+    return slides.find((slide) => slide.id === id && slide.revision === revision);
+  };
+
+  return { list, find };
+}

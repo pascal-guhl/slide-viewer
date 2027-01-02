@@ -1,31 +1,20 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildApp } from './app.ts';
-
-const FILES = {
-  'web/index.html': 'web app',
-  'web/main.js': 'web script',
-  'architecture/index.html': 'architecture site',
-  'architecture/assets/main.js': 'architecture script',
-};
+import { buildApp } from '../app/app.ts';
+import { EMPTY_STORAGE } from '../storage/fake-storage/fake-storage.constants.ts';
+import { createSiteRoot } from './site.test-helpers.ts';
 
 describe('built sites', () => {
   let siteRoot: string;
 
   beforeAll(() => {
-    siteRoot = mkdtempSync(join(tmpdir(), 'site-'));
-    for (const [path, content] of Object.entries(FILES)) {
-      mkdirSync(dirname(join(siteRoot, path)), { recursive: true });
-      writeFileSync(join(siteRoot, path), content);
-    }
+    siteRoot = createSiteRoot();
   });
   afterAll(() => {
     rmSync(siteRoot, { recursive: true });
   });
 
-  const get = (url: string) => buildApp({ siteRoot }).inject({ method: 'GET', url });
+  const get = (url: string) => buildApp({ s3: EMPTY_STORAGE, siteRoot }).inject(url);
 
   it.each([
     ['/', 'web app'],
@@ -52,6 +41,6 @@ describe('built sites', () => {
 });
 
 it('serves no pages without a site folder', async () => {
-  const response = await buildApp().inject({ method: 'GET', url: '/' });
+  const response = await buildApp({ s3: EMPTY_STORAGE }).inject('/');
   expect(response.statusCode).toBe(404);
 });

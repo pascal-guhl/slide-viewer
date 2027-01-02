@@ -35,7 +35,8 @@ jobs:
       - run: |
           mkdir secrets
           echo test | tee secrets/s3_access_key_id > secrets/s3_secret_access_key
-          echo SITE_ADDRESS=localhost > server.env
+          printf '%s\n' SITE_ADDRESS=localhost S3_ENDPOINT=https://storage.invalid S3_REGION=test \
+            S3_BUCKET=test S3_PREFIX=test/ > server.env
           echo "services: { app: { build: . }, caddy: { ports: !override ['$HTTPS_PORT:443'] } }" \
             > compose.override.yaml
           trap 'docker compose logs --tail 80' ERR

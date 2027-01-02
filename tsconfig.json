@@ -15,7 +15,7 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    // Node runs the API and packages/pyramid without a build step. For that, imports name the
+    // Node runs the API and the packages without a build step. For that, imports name the
     // .ts file and the code uses only syntax that can be stripped.
     "rewriteRelativeImportExtensions": true,
     "erasableSyntaxOnly": true

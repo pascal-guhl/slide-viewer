@@ -1,15 +1,6 @@
 import { expect, it } from 'vitest';
-import { visibleTiles, type Camera, type Viewport } from './index.ts';
-import { RATPAW } from './test-slides.ts';
-
-const CAMERA = { centerX: 450, centerY: 384, zoom: 1 };
-const WINDOW = { width: 300, height: 200, devicePixelRatio: 1 };
-
-/** Sorted, because the order of the tiles means nothing. */
-const keysInView = (camera: Camera, viewport: Viewport): readonly string[] =>
-  visibleTiles(RATPAW, camera, viewport)
-    .map(({ z, x, y }) => `${z}/${x}/${y}`)
-    .sort();
+import { CAMERA, WINDOW } from './visible.test-data.ts';
+import { keysInView } from './visible.test-helpers.ts';
 
 it('finds the tiles in view', () => {
   // The view covers 300 to 600 across and 284 to 484 down.

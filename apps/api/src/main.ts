@@ -1,12 +1,12 @@
-import { buildApp } from './app.ts';
+import { DEFAULT_HOST, DEFAULT_PORT, SETTING } from './app/app.constants.ts';
+import { buildApp } from './app/app.ts';
+import { createS3 } from './storage/s3-client/s3-client.ts';
 
-const DEFAULT_PORT = 3000;
+const { env } = process;
+const port = Number(env[SETTING.API_PORT] ?? env[SETTING.PORT] ?? DEFAULT_PORT);
+const host = env[SETTING.API_HOST] ?? DEFAULT_HOST;
 
-// The container image sets API_HOST, PORT and SITE_ROOT.
-const port = Number(process.env['API_PORT'] ?? process.env['PORT'] ?? DEFAULT_PORT);
-const host = process.env['API_HOST'] ?? 'localhost';
-
-const app = buildApp({ siteRoot: process.env['SITE_ROOT'] });
+const app = buildApp({ s3: createS3(env), siteRoot: env[SETTING.SITE_ROOT] });
 // Docker stops a container with SIGTERM and kills it after ten seconds.
 process.once('SIGTERM', () => void app.close());
 console.log(`API listening on ${await app.listen({ port, host })}`);
