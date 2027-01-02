@@ -82,7 +82,7 @@ export default defineConfig(
   },
   {
     // Tests state their expected values directly.
-    files: ['**/*.{test,spec}.ts', 'e2e/**/*.ts'],
+    files: ['**/*.{test,spec,test-data,test-helpers}.ts', 'e2e/**/*.ts'],
     rules: { '@typescript-eslint/no-magic-numbers': 'off', 'no-restricted-syntax': 'off' },
   },
   {

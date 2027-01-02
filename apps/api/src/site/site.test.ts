@@ -1,26 +1,14 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../app/app.ts';
 import { EMPTY_STORAGE } from '../storage/fake-storage/fake-storage.constants.ts';
-
-const FILES = {
-  'web/index.html': 'web app',
-  'web/main.js': 'web script',
-  'architecture/index.html': 'architecture site',
-  'architecture/assets/main.js': 'architecture script',
-};
+import { createSiteRoot } from './site.test-helpers.ts';
 
 describe('built sites', () => {
   let siteRoot: string;
 
   beforeAll(() => {
-    siteRoot = mkdtempSync(join(tmpdir(), 'site-'));
-    for (const [path, content] of Object.entries(FILES)) {
-      mkdirSync(dirname(join(siteRoot, path)), { recursive: true });
-      writeFileSync(join(siteRoot, path), content);
-    }
+    siteRoot = createSiteRoot();
   });
   afterAll(() => {
     rmSync(siteRoot, { recursive: true });

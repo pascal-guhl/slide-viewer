@@ -6,12 +6,8 @@ import { join } from 'node:path';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { startStorage } from '../fake-storage/fake-storage.ts';
 import { StorageError } from '../storage-error.ts';
+import { busy, text } from './s3-client.test-helpers.ts';
 import { createS3 } from './s3-client.ts';
-
-const text = (bytes?: Uint8Array) => bytes && Buffer.from(bytes).toString();
-const busy: RequestListener = (_, response) => {
-  response.writeHead(503).end('<Error><Code>ServiceUnavailable</Code></Error>');
-};
 
 describe('folders', () => {
   it('follows the list to its last page', async () => {
@@ -98,10 +94,9 @@ describe('read', () => {
   it('has at most 64 requests under way', async () => {
     const { s3, answers, requests } = await startStorage();
     const waiting: (() => void)[] = [];
+    const wait: RequestListener = (_, response) => void waiting.push(() => response.end());
     const answerAll = () => waiting.splice(0).forEach((answer) => answer());
-    for (let i = 0; i < 100; i += 1) {
-      answers.push((_, response) => waiting.push(() => response.end()));
-    }
+    answers.push(...Array.from({ length: 100 }, () => wait));
     const results = Promise.all(Array.from({ length: 100 }, (_, i) => s3.read(`A/${i}`)));
     await vi.waitUntil(() => requests.length === 64);
     // Time for one more to arrive.

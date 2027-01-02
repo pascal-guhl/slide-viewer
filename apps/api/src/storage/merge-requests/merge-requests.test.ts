@@ -1,21 +1,5 @@
-import { expect, it, vi } from 'vitest';
-import { mergeRequests } from './merge-requests.ts';
-
-const setUp = () => {
-  const answer = Promise.withResolvers<string>();
-  const stops: AbortSignal[] = [];
-  const start = vi.fn((stop: AbortSignal) => {
-    stops.push(stop);
-    return answer.promise;
-  });
-  const request = mergeRequests<string>();
-  return {
-    start,
-    stops,
-    answer: answer.resolve,
-    ask: (key: string, signal = new AbortController().signal) => request(key, signal, start),
-  };
-};
+import { expect, it } from 'vitest';
+import { setUp } from './merge-requests.test-helpers.ts';
 
 it('starts identical requests only once while they run', async () => {
   const { ask, start, answer } = setUp();

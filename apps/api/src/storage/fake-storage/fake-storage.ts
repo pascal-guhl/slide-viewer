@@ -5,9 +5,10 @@ import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import { onTestFinished } from 'vitest';
 import { createS3 } from '../s3-client/s3-client.ts';
 import { ANY_HOST, BUCKET, PREFIX } from './fake-storage.constants.ts';
+import type { Files } from './fake-storage.types.ts';
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
-export const startStorage = async (files: Readonly<Record<string, Uint8Array | string>> = {}) => {
+export const startStorage = async (files: Files = {}) => {
   /** Path and range of every request so far. */
   const requests: string[] = [];
   /** Special answers for the next requests, undefined for a normal one. */
