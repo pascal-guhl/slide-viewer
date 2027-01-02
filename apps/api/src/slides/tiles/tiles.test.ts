@@ -39,6 +39,12 @@ describe(`GET ${API_ROUTE.TILE}`, () => {
     expect((await getTile(tile)).statusCode).toBe(status);
   });
 
+  it('says which tile the slide does not have', async () => {
+    const { getTile } = await startApi(PAW);
+    const response = await getTile('9/2/0');
+    expect(response.json()).toMatchObject({ message: 'There is no tile 9/2/0' });
+  });
+
   it.each(['Paw/r2', 'Other/r1'])('the unknown slide %s gets 404', async (slide) => {
     const { getTile } = await startApi(PAW);
     const response = await getTile('9/0/0', slide);
