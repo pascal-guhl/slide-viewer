@@ -1,7 +1,6 @@
+import { DEFAULT_PORT } from './app/app.constants.ts';
 import { buildApp } from './app/app.ts';
 import { createS3 } from './storage/s3-client/s3-client.ts';
-
-const DEFAULT_PORT = 3000;
 
 // The container image sets API_HOST, PORT and SITE_ROOT.
 const port = Number(process.env['API_PORT'] ?? process.env['PORT'] ?? DEFAULT_PORT);

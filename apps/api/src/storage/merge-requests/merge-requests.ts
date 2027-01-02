@@ -1,11 +1,5 @@
 import { once } from 'node:events';
-
-type Running<Result> = {
-  readonly result: Promise<Result>;
-  readonly stop: AbortController;
-  waiting: number;
-};
-type Start<Result> = (stop: AbortSignal) => Promise<Result>;
+import type { Running, Start } from './merge-requests.types.ts';
 
 /**
  * Identical requests that run at the same time become one. Whoever cancels stops waiting at once,

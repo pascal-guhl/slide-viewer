@@ -3,17 +3,8 @@ import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import { onTestFinished } from 'vitest';
-import { createS3, type S3 } from '../s3-client/s3-client.ts';
-
-const PREFIX = 'slides/';
-/** Requests only carry a path, and URL needs a full address. */
-const ANY_HOST = 'http://storage';
-
-/** For tests that need no slides. */
-export const EMPTY_STORAGE: S3 = {
-  folders: () => Promise.resolve([]),
-  read: () => Promise.resolve(undefined),
-};
+import { createS3 } from '../s3-client/s3-client.ts';
+import { ANY_HOST, BUCKET, PREFIX } from './fake-storage.constants.ts';
 
 /** A storage that answers like S3 on this computer. Every list page has only one folder. */
 export const startStorage = async (files: Readonly<Record<string, Uint8Array | string>> = {}) => {
@@ -40,7 +31,7 @@ export const startStorage = async (files: Readonly<Record<string, Uint8Array | s
 
   const answer: RequestListener = (request, response) => {
     const { pathname, searchParams } = new URL(request.url ?? '', ANY_HOST);
-    const file = files[pathname.slice(`/bucket/${PREFIX}`.length)];
+    const file = files[pathname.slice(`/${BUCKET}/${PREFIX}`.length)];
     const [, first, last] = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? '') ?? [];
     if (searchParams.has('list-type')) response.end(listPage(searchParams));
     else if (file === undefined) {
@@ -54,7 +45,7 @@ export const startStorage = async (files: Readonly<Record<string, Uint8Array | s
 
   const server = createServer((request, response) => {
     const { pathname, searchParams } = new URL(request.url ?? '', ANY_HOST);
-    const path = searchParams.get('prefix') ?? pathname.slice('/bucket/'.length);
+    const path = searchParams.get('prefix') ?? pathname.slice(`/${BUCKET}/`.length);
     requests.push([path.slice(PREFIX.length), request.headers.range].join(' ').trim());
     (answers.shift() ?? answer)(request, response);
   });
@@ -67,7 +58,7 @@ export const startStorage = async (files: Readonly<Record<string, Uint8Array | s
   const environment = {
     S3_ENDPOINT: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     S3_REGION: 'test',
-    S3_BUCKET: 'bucket',
+    S3_BUCKET: BUCKET,
     S3_PREFIX: PREFIX,
     S3_ACCESS_KEY_ID: 'invented-key-id',
     S3_SECRET_ACCESS_KEY: 'invented-secret',

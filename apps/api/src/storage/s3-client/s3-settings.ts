@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
-
-export type Environment = Readonly<Record<string, string | undefined>>;
+import type { Environment } from './s3-client.types.ts';
 
 const required = (name: string, value: string | undefined): string => {
   if (!value) throw new Error(`${name} is missing, see .env.example`);

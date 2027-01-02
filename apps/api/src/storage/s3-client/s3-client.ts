@@ -1,25 +1,11 @@
 import { GetObjectCommand, NoSuchKey, paginateListObjectsV2, S3Client } from '@aws-sdk/client-s3';
 import { HTTP_STATUS } from '@slide-viewer/api-contract';
-import type { ByteRange } from '@slide-viewer/pyramid';
 import { mergeRequests } from '../merge-requests/merge-requests.ts';
 import { StorageError } from '../storage-error.ts';
-import { readSettings, type Environment } from './s3-settings.ts';
-
-const MAX_CONNECTIONS = 64;
-const TIME_LIMIT_MS = 5_000;
-
-type ReadOptions = {
-  readonly range?: ByteRange | undefined;
-  readonly signal?: AbortSignal | undefined;
-};
-
-/** Read access to the slides. All paths start below S3_PREFIX. */
-export type S3 = {
-  /** The names of the folders in a folder. Its path is empty or ends with a slash. */
-  readonly folders: (path: string) => Promise<readonly string[]>;
-  /** The bytes of a file or of a part of it, undefined if there is no such file. */
-  readonly read: (path: string, options?: ReadOptions) => Promise<Uint8Array | undefined>;
-};
+import type { S3 } from '../storage.types.ts';
+import { MAX_CONNECTIONS, TIME_LIMIT_MS } from './s3-client.constants.ts';
+import type { Environment } from './s3-client.types.ts';
+import { readSettings } from './s3-settings.ts';
 
 /** Keeps only what is safe. The errors of the SDK can repeat the key ID and the signature. */
 const reasonOf = (error: unknown): string => {

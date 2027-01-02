@@ -1,19 +1,12 @@
 import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import { serveSite } from '../site/site.ts';
 import { serveCatalog } from '../slides/catalog/catalog.routes.ts';
 import { createCatalog } from '../slides/catalog/catalog.ts';
 import { serveTiles } from '../slides/tiles/tiles.routes.ts';
 import { createTiles } from '../slides/tiles/tiles.ts';
-import type { S3 } from '../storage/s3-client/s3-client.ts';
 import { StorageError } from '../storage/storage-error.ts';
-
-type AppOptions = {
-  readonly s3: S3;
-  /** Folder with the built sites, set only in production. */
-  readonly siteRoot?: string | undefined;
-  readonly logger?: FastifyServerOptions['logger'];
-};
+import type { AppOptions } from './app.types.ts';
 
 export const buildApp = ({ s3, siteRoot, logger = false }: AppOptions): FastifyInstance => {
   // The default answers 503 while closing. That would cost requests whenever a new version starts.

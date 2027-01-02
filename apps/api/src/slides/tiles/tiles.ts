@@ -1,9 +1,7 @@
 import type { Slide } from '@slide-viewer/api-contract';
-import { byteRange, pageOf, slotOf, type ByteRange, type TileId } from '@slide-viewer/pyramid';
-import type { S3 } from '../../storage/s3-client/s3-client.ts';
-
-/** Start and length of every tile of a page on the nominal focus level. Length 0: absent. */
-type PageIndex = Uint32Array;
+import { byteRange, pageOf, slotOf, type ByteRange } from '@slide-viewer/pyramid';
+import type { S3 } from '../../storage/storage.types.ts';
+import type { PageIndex, ReadTile } from './tiles.types.ts';
 
 const readIndex = (slide: Slide, tiles: number, file: Uint8Array): PageIndex => {
   const levels = slide.focusLevelsUm.length;
@@ -19,7 +17,7 @@ const readIndex = (slide: Slide, tiles: number, file: Uint8Array): PageIndex => 
   return index;
 };
 
-export const createTiles = (s3: S3) => {
+export const createTiles = (s3: S3): ReadTile => {
   // A revision never changes, so every index is loaded once and stays. Both slides need about 6 MB.
   const indexes = new Map<string, PageIndex>();
 
@@ -31,8 +29,7 @@ export const createTiles = (s3: S3) => {
     return bytes;
   };
 
-  /** The AVIF bytes of a tile, or undefined if it is absent. */
-  return async (slide: Slide, { z, x, y }: TileId, signal: AbortSignal) => {
+  return async (slide, { z, x, y }, signal) => {
     const { px, py, columns, rows } = pageOf(slide, z, x, y);
     const page = `${slide.id}/${slide.revision}/z${z}/${px}/${py}`;
     let index = indexes.get(page);
@@ -45,5 +42,3 @@ export const createTiles = (s3: S3) => {
     return length ? read(`${page}.bin`, signal, { start, length }) : undefined;
   };
 };
-
-export type ReadTile = ReturnType<typeof createTiles>;

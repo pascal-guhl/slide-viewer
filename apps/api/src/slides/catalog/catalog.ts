@@ -1,9 +1,10 @@
 import type { Slide } from '@slide-viewer/api-contract';
 import type { FastifyBaseLogger } from 'fastify';
-import type { S3 } from '../../storage/s3-client/s3-client.ts';
-import { toSlide, type Manifest } from './manifest.ts';
+import type { S3 } from '../../storage/storage.types.ts';
+import type { Catalog, Manifest } from './catalog.types.ts';
+import { toSlide } from './manifest.ts';
 
-export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
+export const createCatalog = (s3: S3, log: FastifyBaseLogger): Catalog => {
   let known: readonly Slide[] | undefined;
   let loading: Promise<readonly Slide[]> | undefined;
 
@@ -31,7 +32,6 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
     return known;
   };
 
-  /** Asks the storage every time, so a new slide shows up without a restart. */
   const list = (): Promise<readonly Slide[]> => {
     loading ??= load().finally(() => {
       loading = undefined;
@@ -46,5 +46,3 @@ export const createCatalog = (s3: S3, log: FastifyBaseLogger) => {
 
   return { list, find };
 };
-
-export type Catalog = ReturnType<typeof createCatalog>;

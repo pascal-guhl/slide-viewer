@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../app/app.ts';
-import { EMPTY_STORAGE } from '../storage/fake-storage/fake-storage.ts';
+import { EMPTY_STORAGE } from '../storage/fake-storage/fake-storage.constants.ts';
 
 const FILES = {
   'web/index.html': 'web app',

@@ -1,15 +1,9 @@
 import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
-import { pageOf, type TileId } from '@slide-viewer/pyramid';
+import { pageOf } from '@slide-viewer/pyramid';
 import type { FastifyInstance } from 'fastify';
-import type { Catalog } from '../catalog/catalog.ts';
-import type { ReadTile } from './tiles.ts';
-
-// The revision is part of the address, so a tile never changes.
-const CACHE_FOREVER = 'public, max-age=31536000, immutable';
-
-const integer = { type: 'integer' } as const;
-const TILE_PARAMS = { type: 'object', properties: { z: integer, x: integer, y: integer } } as const;
-type TileParams = TileId & { readonly id: string; readonly revision: string };
+import type { Catalog } from '../catalog/catalog.types.ts';
+import { CACHE_FOREVER, TILE_PARAMS, TILE_TYPE } from './tiles.constants.ts';
+import type { ReadTile, TileParams } from './tiles.types.ts';
 
 export const serveTiles = (app: FastifyInstance, catalog: Catalog, readTile: ReadTile): void => {
   app.get<{ Params: TileParams }>(
@@ -30,7 +24,7 @@ export const serveTiles = (app: FastifyInstance, catalog: Catalog, readTile: Rea
       }
       const tile = await readTile(slide, { z, x, y }, signal);
       reply.header('Cache-Control', CACHE_FOREVER);
-      return tile ? reply.type('image/avif').send(tile) : reply.code(HTTP_STATUS.NO_CONTENT).send();
+      return tile ? reply.type(TILE_TYPE).send(tile) : reply.code(HTTP_STATUS.NO_CONTENT).send();
     },
   );
 };
