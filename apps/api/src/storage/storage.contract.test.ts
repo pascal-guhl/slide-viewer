@@ -2,8 +2,8 @@
 import type { Slide } from '@slide-viewer/api-contract';
 import type { ByteRange } from '@slide-viewer/pyramid';
 import { expect, it } from 'vitest';
-import { buildApp } from './app.ts';
-import { createS3 } from './s3-client.ts';
+import { buildApp } from '../app/app.ts';
+import { createS3 } from './s3-client/s3-client.ts';
 
 process.loadEnvFile('../../.env');
 const s3 = createS3(process.env);

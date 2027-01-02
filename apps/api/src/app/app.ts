@@ -1,10 +1,10 @@
 import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
-import { createCatalog } from './catalog.ts';
-import { serveSlides } from './routes.ts';
-import { StorageError, type S3 } from './s3-client.ts';
-import { serveSite } from './site.ts';
-import { createTiles } from './tiles.ts';
+import { serveSite } from '../site/site.ts';
+import { createCatalog } from '../slides/catalog/catalog.ts';
+import { serveSlides } from '../slides/routes.ts';
+import { createTiles } from '../slides/tiles/tiles.ts';
+import { StorageError, type S3 } from '../storage/s3-client/s3-client.ts';
 
 type AppOptions = {
   readonly s3: S3;

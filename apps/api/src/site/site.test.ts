@@ -2,8 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildApp } from './app.ts';
-import { EMPTY_STORAGE } from './fake-storage.ts';
+import { buildApp } from '../app/app.ts';
+import { EMPTY_STORAGE } from '../storage/fake-storage/fake-storage.ts';
 
 const FILES = {
   'web/index.html': 'web app',

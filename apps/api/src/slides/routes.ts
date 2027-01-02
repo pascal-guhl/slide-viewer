@@ -1,8 +1,8 @@
 import { API_ROUTE, HTTP_STATUS } from '@slide-viewer/api-contract';
 import { pageOf, type TileId } from '@slide-viewer/pyramid';
 import type { FastifyInstance } from 'fastify';
-import type { Catalog } from './catalog.ts';
-import type { ReadTile } from './tiles.ts';
+import type { Catalog } from './catalog/catalog.ts';
+import type { ReadTile } from './tiles/tiles.ts';
 
 // The revision is part of the address, so a tile never changes.
 const CACHE_FOREVER = 'public, max-age=31536000, immutable';

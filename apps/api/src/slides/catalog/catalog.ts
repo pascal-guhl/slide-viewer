@@ -1,7 +1,7 @@
 import type { Slide } from '@slide-viewer/api-contract';
 import type { SlideGeometry } from '@slide-viewer/pyramid';
 import type { FastifyBaseLogger } from 'fastify';
-import type { S3 } from './s3-client.ts';
+import type { S3 } from '../../storage/s3-client/s3-client.ts';
 
 const VERSION = 2;
 const CODEC = 'avif';

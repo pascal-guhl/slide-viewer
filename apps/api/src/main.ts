@@ -1,5 +1,5 @@
-import { buildApp } from './app.ts';
-import { createS3 } from './s3-client.ts';
+import { buildApp } from './app/app.ts';
+import { createS3 } from './storage/s3-client/s3-client.ts';
 
 const DEFAULT_PORT = 3000;
 

@@ -1,8 +1,8 @@
 import { once } from 'node:events';
 import { tilePath } from '@slide-viewer/api-contract';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { buildApp } from './app.ts';
-import { startStorage } from './fake-storage.ts';
+import { buildApp } from '../app/app.ts';
+import { startStorage } from '../storage/fake-storage/fake-storage.ts';
 
 const ABSENT = 0xffffffff;
 const FIELDS = {

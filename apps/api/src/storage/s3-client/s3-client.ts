@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { GetObjectCommand, NoSuchKey, paginateListObjectsV2, S3Client } from '@aws-sdk/client-s3';
 import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import type { ByteRange } from '@slide-viewer/pyramid';
-import { mergeRequests } from './merge-requests.ts';
+import { mergeRequests } from '../merge-requests/merge-requests.ts';
 
 const MAX_CONNECTIONS = 64;
 const TIME_LIMIT_MS = 5_000;

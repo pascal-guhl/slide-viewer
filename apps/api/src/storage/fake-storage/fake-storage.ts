@@ -3,7 +3,7 @@ import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { HTTP_STATUS } from '@slide-viewer/api-contract';
 import { onTestFinished } from 'vitest';
-import { createS3, type S3 } from './s3-client.ts';
+import { createS3, type S3 } from '../s3-client/s3-client.ts';
 
 const PREFIX = 'slides/';
 /** Requests only carry a path, and URL needs a full address. */
