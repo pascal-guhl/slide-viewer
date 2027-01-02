@@ -29,6 +29,10 @@ export const hasTile = (slide: SlideGeometry, z: number, x: number, y: number): 
   return isWithin(z, maxLevel(slide) + 1) && isWithin(x, columns) && isWithin(y, rows);
 };
 
+/** The error for a tile that hasTile() does not find. */
+export const noSuchTile = (z: number, x: number, y: number): RangeError =>
+  new RangeError(`There is no tile ${z}/${x}/${y}`);
+
 /** The size of a tile in level pixels. Tiles at the right and bottom edge are smaller. */
 export const tileSize = (slide: SlideGeometry, z: number, x: number, y: number): Size => {
   const level = levelSize(slide, z);

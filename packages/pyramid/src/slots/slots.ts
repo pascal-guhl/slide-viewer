@@ -1,6 +1,6 @@
-import { hasTile, isWithin, levelSize } from '../levels/levels.ts';
+import { hasTile, isWithin, levelSize, noSuchTile } from '../levels/levels.ts';
 import type { SlideGeometry } from '../levels/levels.types.ts';
-import { ABSENT, WORD_BYTES } from './slots.constants.ts';
+import { ABSENT, LITTLE_ENDIAN, WORD_BYTES } from './slots.constants.ts';
 import type { ByteRange, Page } from './slots.types.ts';
 
 /**
@@ -8,7 +8,7 @@ import type { ByteRange, Page } from './slots.types.ts';
  * Throws if the slide has no such tile, because its slot could belong to another one.
  */
 export const pageOf = (slide: SlideGeometry, z: number, x: number, y: number): Page => {
-  if (!hasTile(slide, z, x, y)) throw new RangeError(`There is no tile ${z}/${x}/${y}`);
+  if (!hasTile(slide, z, x, y)) throw noSuchTile(z, x, y);
   const { pageTiles } = slide;
   const level = levelSize(slide, z);
   const px = Math.floor(x / pageTiles);
@@ -40,10 +40,9 @@ export const slotOf = (
 
 /** Reads the index of a page. The result is null if the tile is absent. */
 export const byteRange = (index: Uint8Array, slot: number): ByteRange | null => {
-  // Little-endian words that can start anywhere in their buffer. A Uint32Array would need a
-  // multiple of four.
+  // The words can start anywhere in their buffer. A Uint32Array would need a multiple of four.
   const view = new DataView(index.buffer, index.byteOffset, index.byteLength);
-  const wordAt = (position: number) => view.getUint32(position * WORD_BYTES, true);
+  const wordAt = (position: number) => view.getUint32(position * WORD_BYTES, LITTLE_ENDIAN);
   const extraWord = index.byteLength / WORD_BYTES - 1;
 
   // The index of an empty page is one absent word.

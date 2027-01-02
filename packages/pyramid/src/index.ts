@@ -3,6 +3,7 @@ export {
   levelForScale,
   levelSize,
   maxLevel,
+  noSuchTile,
   tileRect,
   tileSize,
 } from './levels/levels.ts';
