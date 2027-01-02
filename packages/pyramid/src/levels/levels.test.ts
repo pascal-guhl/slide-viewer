@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { levelForScale, levelSize, maxLevel, tileRect } from './index.ts';
-import { MALARIA, RATPAW } from './test-slides.ts';
+import { levelForScale, levelSize, maxLevel, tileRect } from '../index.ts';
+import { MALARIA, RATPAW } from '../slides.test-data.ts';
 
 it.each([
   { slide: 'RatPaw', width: 237824, height: 130048, level: 18 },

@@ -1,21 +1,4 @@
-type Size = { readonly width: number; readonly height: number };
-
-/** The fields of slide.json that place the tiles. */
-export type SlideGeometry = Size & {
-  readonly tileSize: number;
-  readonly pageTiles: number;
-  readonly focusLevelsUm: readonly number[];
-};
-
-type LevelSize = Size & { readonly columns: number; readonly rows: number };
-
-/** Edges in pixels of the full resolution. */
-export type TileRect = {
-  readonly left: number;
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-};
+import type { LevelSize, Size, SlideGeometry, TileRect } from './levels.types.ts';
 
 /** The level with full resolution. Level 0 is a single pixel. */
 export const maxLevel = ({ width, height }: Size): number =>

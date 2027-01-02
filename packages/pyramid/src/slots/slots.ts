@@ -1,17 +1,7 @@
-import { levelSize, maxLevel, type SlideGeometry } from './levels.ts';
-
-const ABSENT = 0xffffffff;
-const WORD_BYTES = 4;
-
-type Page = {
-  readonly px: number;
-  readonly py: number;
-  readonly columns: number;
-  readonly rows: number;
-};
-
-/** The bytes of a tile in the .bin file. */
-export type ByteRange = { readonly start: number; readonly length: number };
+import { levelSize, maxLevel } from '../levels/levels.ts';
+import type { SlideGeometry } from '../levels/levels.types.ts';
+import { ABSENT, WORD_BYTES } from './slots.constants.ts';
+import type { ByteRange, Page } from './slots.types.ts';
 
 const isWithin = (position: number, count: number): boolean =>
   Number.isInteger(position) && position >= 0 && position < count;

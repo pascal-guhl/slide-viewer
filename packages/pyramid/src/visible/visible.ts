@@ -1,21 +1,6 @@
-import { levelForScale, levelScale, type SlideGeometry } from './levels.ts';
-
-export type Camera = {
-  /** The centre of the view, in pixels of the full resolution. */
-  readonly centerX: number;
-  readonly centerY: number;
-  /** Device pixels per image pixel, so 1 is 100 %. */
-  readonly zoom: number;
-};
-
-export type Viewport = {
-  /** Width and height in CSS pixels. */
-  readonly width: number;
-  readonly height: number;
-  readonly devicePixelRatio: number;
-};
-
-export type TileId = { readonly z: number; readonly x: number; readonly y: number };
+import { levelForScale, levelScale } from '../levels/levels.ts';
+import type { SlideGeometry } from '../levels/levels.types.ts';
+import type { Camera, TileId, Viewport } from './visible.types.ts';
 
 /** The tiles along one axis. A tile that only touches the edge of the view does not count. */
 const tilesBetween = (
